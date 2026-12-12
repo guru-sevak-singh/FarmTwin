@@ -1,0 +1,53 @@
+[project]
+name = "farmtwin"
+version = "0.1.0"
+description = "FarmTwin backend: GPS tracking core (FastAPI + PostGIS)"
+readme = "README.md"
+authors = [
+    { name = "Guru Sevak Singh", email = "gurusevaks85@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.0",
+    "geoalchemy2>=0.21.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "pyproj>=3.8.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "typer>=0.29.3",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[project.scripts]
+farmtwin-admin = "farmtwin.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "hypothesis>=6.173.2",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "db: needs a PostGIS test database (FARMTWIN_TEST_DATABASE_URL)",
+    "slow: takes minutes over the network; skip with -m \"not slow\"",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
