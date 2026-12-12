@@ -38,8 +38,8 @@
 
 ## 7. Live feed
 
-- [ ] 7.1 Implement the `/api/live` WebSocket with first-message auth, a 5 s timeout, close code 4401 and 30 s pings; verify tests for valid, wrong and silent clients
-- [ ] 7.2 Implement the after-commit broadcaster (D10) for `points` events (with `backfill`) and `flags_changed` events; verify tests for live upload within 2 s, no message on a retried batch, a spike resolved by the next point, and an old backlog marked backfill
+- [x] 7.1 Implement the `/api/live` WebSocket with first-message auth, a 5 s timeout, close code 4401 and 30 s pings; verify tests for valid, wrong and silent clients
+- [x] 7.2 Implement the after-commit broadcaster (D10) for `points` events (with `backfill`) and `flags_changed` events; verify tests for live upload within 2 s, no message on a retried batch, a spike resolved by the next point, and an old backlog marked backfill
 
 ## 8. Deployment and end-to-end check
 

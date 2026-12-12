@@ -71,7 +71,7 @@ def app_settings() -> Settings:
 
 @pytest.fixture
 def app(engine, app_settings):
-    return create_app(settings=app_settings, engine=engine)
+    return create_app(settings=app_settings, engine=engine, listen_for_notifications=False)
 
 
 @pytest.fixture
