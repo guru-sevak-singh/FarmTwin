@@ -7,6 +7,7 @@ from sqlalchemy import Engine
 
 from farmtwin import __version__
 from farmtwin.api import errors
+from farmtwin.api.routes import history as history_routes
 from farmtwin.api.routes import machines as machine_routes
 from farmtwin.api.routes import points as point_routes
 from farmtwin.config import Settings, get_settings
@@ -33,6 +34,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     errors.install(app)
     app.include_router(machine_routes.router)
     app.include_router(point_routes.router)
+    app.include_router(history_routes.router)
 
     @app.get("/health", tags=["meta"])
     def health() -> dict:

@@ -33,8 +33,8 @@
 
 ## 6. History and overview endpoints
 
-- [ ] 6.1 Implement `GET /api/history/points` (selector rules, half-open range, 31-day limit, clean filter, keyset cursor, `segment_start`, machine-window filtering); verify the track-history scenarios, including 25,000-point paging with no gaps or repeats
-- [ ] 6.2 Implement `GET /api/devices` and `GET /api/latest`; verify tests for last-seen fields and one latest clean point per device
+- [x] 6.1 Implement `GET /api/history/points` (selector rules, half-open range, 31-day limit, clean filter, keyset cursor, `segment_start`, machine-window filtering); verify the track-history scenarios, including 25,000-point paging with no gaps or repeats
+- [x] 6.2 Implement `GET /api/devices` and `GET /api/latest`; verify tests for last-seen fields and one latest clean point per device
 
 ## 7. Live feed
 
