@@ -141,4 +141,4 @@ This is a greenfield project with no existing data.
 
 ## Open Questions
 
-- Render may support uv natively, or may need the installer in the build command (D14). Confirm this during the deploy task; either way, the specs and tasks stay the same.
+- ~~Render may support uv natively~~ **Resolved (deploy, 2026-12-13):** Render installs uv and the Python version from `backend/.python-version` (3.14.11) itself; the build command is just `uv sync --frozen --no-dev`. Render's uv rejects `UV_PYTHON_PREFERENCE`, so don't set it.

@@ -44,7 +44,7 @@
 ## 8. Deployment and end-to-end check
 
 - [x] 8.1 Write `backend/README.md` sections on local run (`uv run uvicorn …`), tests (`uv run pytest`) and the Render setup (D14); verify that the local run and the test commands work as written on Windows
-- [ ] 8.2 USER STEP: create the Render web service and set its environment variables; verify that `/health` returns 200 over HTTPS, and confirm uv build support (the design's open question)
+- [x] 8.2 USER STEP: create the Render web service and set its environment variables; verify that `/health` returns 200 over HTTPS, and confirm uv build support (the design's open question)
 - [ ] 8.3 End-to-end on production: register the Moto G45 and a tractor, assign them, upload sample points with curl or a PowerShell script, and watch them arrive on `/api/live`; verify a wrong token gets 401 and history returns the points in order
 
 ## Workflow follow-up
