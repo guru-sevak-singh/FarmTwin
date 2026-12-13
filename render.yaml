@@ -1,0 +1,33 @@
+# Render Blueprint: FarmTwin backend (see backend/README.md, "Deploying to Render").
+# Only backend/ is built and run. Changes outside backend/ don't trigger a deploy.
+services:
+  - type: web
+    name: farmtwin
+    runtime: python
+    plan: free
+    region: singapore          # same region as the Neon database
+    rootDir: backend
+    buildCommand: >-
+      curl -LsSf https://astral.sh/uv/install.sh
+      | env UV_INSTALL_DIR="$PWD/.bin" UV_NO_MODIFY_PATH=1 sh
+      && ./.bin/uv sync --frozen --no-dev
+    startCommand: >-
+      ./.bin/uv run --frozen --no-dev alembic upgrade head
+      && ./.bin/uv run --frozen --no-dev uvicorn farmtwin.api.main:app
+      --host 0.0.0.0 --port $PORT --workers 1
+      --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: FARMTWIN_ENV
+        value: production
+      - key: DATABASE_URL          # Neon production branch, direct (unpooled) URL
+        sync: false
+      - key: FARMTWIN_ADMIN_TOKEN_SHA256   # from `farmtwin-admin admin-token new`
+        sync: false
+      - key: UV_PYTHON_INSTALL_DIR
+        value: /opt/render/project/src/backend/.uv-python
+      - key: UV_CACHE_DIR
+        value: /opt/render/project/src/backend/.uv-cache
+      - key: UV_PYTHON_PREFERENCE
+        value: only-managed

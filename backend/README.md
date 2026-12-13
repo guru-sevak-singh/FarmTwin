@@ -145,8 +145,12 @@ uv run ruff format --check .
 
 ## Deploying to Render (free tier)
 
-One web service, created from the GitHub repository in the Render dashboard
-(**New → Web Service**):
+The easiest way: in the Render dashboard choose **New → Blueprint**, pick the GitHub
+repository, and Render reads `render.yaml` at the repository root. It asks only for the
+two secret values (`DATABASE_URL`, `FARMTWIN_ADMIN_TOKEN_SHA256`). Render connects the
+whole repository but builds and runs only `backend/`; changes elsewhere don't redeploy.
+
+The same settings, if you create the service by hand (**New → Web Service**):
 
 | Setting | Value |
 |---|---|
@@ -180,6 +184,7 @@ Environment variables (**Environment** tab):
 | `FARMTWIN_ADMIN_TOKEN_SHA256` | Hash printed by `farmtwin-admin admin-token new` |
 | `UV_PYTHON_INSTALL_DIR` | `/opt/render/project/src/backend/.uv-python` |
 | `UV_CACHE_DIR` | `/opt/render/project/src/backend/.uv-cache` |
+| `UV_PYTHON_PREFERENCE` | `only-managed` |
 
 The two `UV_*` variables keep uv's Python and cache inside the project folder, so the
 Python 3.14 that uv downloads at build time is still there when the service starts.
