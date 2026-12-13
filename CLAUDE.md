@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A farm tracking system. **Phase 1:** an Android phone acts as the "tractor". It records GPS points and sends them to a backend. A 3D web dashboard shows live movement, track history, and a field boundary that the user records by walking the field with the phone.
 
-Status: the foundation only. No feature code exists yet.
+Status: the backend tracking core is built and deployed (https://farmtwin.onrender.com); its specs are in `openspec/specs/`. Farm planning (`backend-farm-planning`) is drafted and awaiting review. The Android app and dashboard don't exist yet.
 
 ## Project rules (non-negotiable)
 
@@ -36,4 +36,17 @@ Status: the foundation only. No feature code exists yet.
 - OpenSpec CLI: `openspec` (npm package `@fission-ai/openspec`, installed globally). `openspec list` shows active changes, and `openspec validate <change>` checks one. After upgrading the CLI, run `openspec update` to refresh the skills in `.claude/skills/`.
 - Project context for OpenSpec artifacts is in `openspec/config.yaml`. Keep it in sync with the rules above.
 
-Build, test and lint commands for each component don't exist yet. Add them here once the first OpenSpec change creates them.
+## Backend commands (run in `backend/`)
+
+- Run locally: `uv run uvicorn farmtwin.api.main:app --reload`
+- Tests: `uv run pytest -m "not slow"` (about 3 min). `uv run pytest` runs everything, including the 30,000-point offline sync test (about 5 min). One file: `uv run pytest tests/test_history_api.py`.
+- Lint and format: `uv run ruff check .` and `uv run ruff format .`
+- Migrations: `uv run alembic upgrade head`. This targets `DATABASE_URL`, which is the production Neon branch.
+- Admin tool: `uv run farmtwin-admin --help` (devices, machines, assignments, settings, admin token).
+- Production check: `uv run python scripts/e2e_production.py` (asks for the admin token).
+
+Tests run against the Neon `test` branch (`FARMTWIN_TEST_DATABASE_URL` in `backend/.env`). Each run uses its own throwaway schema. `backend/.env` holds real connection strings: never print or commit it.
+
+Deployment: Render reads `render.yaml` and builds only `backend/`. Every push to `main` that touches `backend/` redeploys. Render provides uv and Python itself.
+
+Android and dashboard commands don't exist yet. Add them here once their OpenSpec changes create them.
