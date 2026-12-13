@@ -85,8 +85,3 @@ dependencies.lock
 *.bin
 *.elf
 *.map
-
-# uv tooling installed inside backend/ on Render (see backend/README.md)
-backend/.bin/
-backend/.uv-python/
-backend/.uv-cache/

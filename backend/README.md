@@ -161,18 +161,18 @@ The same settings, if you create the service by hand (**New → Web Service**):
 | Start command | see below |
 | Health check path | `/health` |
 
-Build command. This installs uv with its official installer (not pip) into the project
-folder, so it is still there when the service starts:
+Build command (Render installs uv, and the Python version from `.python-version`, by
+itself):
 
 ```
-curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$PWD/.bin" UV_NO_MODIFY_PATH=1 sh && ./.bin/uv sync --frozen --no-dev
+uv sync --frozen --no-dev
 ```
 
 Start command (runs the migrations, then the server with one worker, which the live
 feed needs):
 
 ```
-./.bin/uv run --frozen --no-dev alembic upgrade head && ./.bin/uv run --frozen --no-dev uvicorn farmtwin.api.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips="*"
+uv run --frozen --no-dev alembic upgrade head && uv run --frozen --no-dev uvicorn farmtwin.api.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips="*"
 ```
 
 Environment variables (**Environment** tab):
@@ -182,12 +182,7 @@ Environment variables (**Environment** tab):
 | `DATABASE_URL` | Neon `production` branch, direct (unpooled) connection string |
 | `FARMTWIN_ENV` | `production` |
 | `FARMTWIN_ADMIN_TOKEN_SHA256` | Hash printed by `farmtwin-admin admin-token new` |
-| `UV_PYTHON_INSTALL_DIR` | `/opt/render/project/src/backend/.uv-python` |
-| `UV_CACHE_DIR` | `/opt/render/project/src/backend/.uv-cache` |
-| `UV_PYTHON_PREFERENCE` | `only-managed` |
 
-The two `UV_*` variables keep uv's Python and cache inside the project folder, so the
-Python 3.14 that uv downloads at build time is still there when the service starts.
 Render provides HTTPS automatically. In production the server refuses to start unless
 `DATABASE_URL` and `FARMTWIN_ADMIN_TOKEN_SHA256` are set.
 
