@@ -7,7 +7,7 @@ machines are and where they've been, on top of the farm's walked boundary.
 ## The parts
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Field["In the field"]
         Phone["Android phone<br/>(acts as the tractor)<br/>Kotlin + Compose<br/><i>PLANNED: change 3</i>"]
         Store[("Phone's local store<br/>every point saved here first")]
