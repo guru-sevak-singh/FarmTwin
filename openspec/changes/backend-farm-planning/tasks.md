@@ -2,8 +2,8 @@
 
 ## 1. Schema and settings
 
-- [ ] 1.1 Write Alembic migration 0002: the farm, farm_boundary, walk, season_plan, section, section_boundary and section_status_event tables; the append-only triggers (D7); `gps_point.walk_id`; the new settings columns (D8). Verify that upgrade and downgrade to 0001 both succeed on the test branch, and that a test proves UPDATE and DELETE on append-only tables raise errors
-- [ ] 1.2 Extend `farmtwin-admin settings set` with `--section-tolerance-m`, `--walk-speed-limit-kmh` and `--bigha-m2` (and a way to unset bigha); verify with CLI tests and `settings show`
+- [x] 1.1 Write Alembic migration 0002: the farm, farm_boundary, walk, season_plan, section, section_boundary and section_status_event tables; the append-only triggers (D7); `gps_point.walk_id`; the new settings columns (D8). Verify that upgrade and downgrade to 0001 both succeed on the test branch, and that a test proves UPDATE and DELETE on append-only tables raise errors
+- [x] 1.2 Extend `farmtwin-admin settings set` with `--section-tolerance-m`, `--walk-speed-limit-kmh` and `--bigha-m2` (and a way to unset bigha); verify with CLI tests and `settings show`
 
 ## 2. Walks
 

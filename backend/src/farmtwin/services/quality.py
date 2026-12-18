@@ -19,6 +19,16 @@ class AllSettings:
     quality: qe.QualitySettings
     segment_gap_s: float
     backfill_threshold_s: float
+    # farm planning (change backend-farm-planning)
+    walk_speed_limit_kmh: float = 15.0
+    section_tolerance_m: float = 0.5
+    bigha_m2: float | None = None
+
+    def flags_differ_from(self, other: AllSettings) -> bool:
+        """Whether flags computed with these settings may differ from `other`'s."""
+        return (
+            self.quality != other.quality or self.walk_speed_limit_kmh != other.walk_speed_limit_kmh
+        )
 
 
 SETTING_NAMES = (
@@ -28,6 +38,9 @@ SETTING_NAMES = (
     "future_tolerance_s",
     "segment_gap_s",
     "backfill_threshold_s",
+    "walk_speed_limit_kmh",
+    "section_tolerance_m",
+    "bigha_m2",
 )
 
 
@@ -42,6 +55,9 @@ def load_settings(conn: Connection) -> AllSettings:
         ),
         segment_gap_s=r["segment_gap_s"],
         backfill_threshold_s=r["backfill_threshold_s"],
+        walk_speed_limit_kmh=r["walk_speed_limit_kmh"],
+        section_tolerance_m=r["section_tolerance_m"],
+        bigha_m2=r["bigha_m2"],
     )
 
 
@@ -222,17 +238,21 @@ def notify_changes(conn: Connection, changes: Sequence[FlagChange]) -> None:
         conn.execute(text("SELECT pg_notify(:ch, :p)"), {"ch": NOTIFY_CHANNEL, "p": payload})
 
 
-def update_settings(conn: Connection, **values: float | int) -> tuple[AllSettings, bool]:
-    """Change settings; returns (new settings, whether flags must be recomputed)."""
+def update_settings(conn: Connection, **values: float | int | None) -> tuple[AllSettings, bool]:
+    """Change settings; returns (new settings, whether flags must be recomputed).
+    Only `bigha_m2` may be set to None (= not configured)."""
     unknown = set(values) - set(SETTING_NAMES)
     if unknown:
         raise ValueError(f"Unknown settings: {', '.join(sorted(unknown))}")
     if not values:
         return load_settings(conn), False
+    nulls = {k for k, v in values.items() if v is None} - {"bigha_m2"}
+    if nulls:
+        raise ValueError(f"These settings cannot be unset: {', '.join(sorted(nulls))}")
     old = load_settings(conn)
     assignments = ", ".join(f"{k} = :{k}" for k in values)
     conn.execute(
         text(f"UPDATE settings SET {assignments}, updated_at = now() WHERE id = 1"), values
     )
     new = load_settings(conn)  # CHECK constraints reject invalid values
-    return new, new.quality != old.quality
+    return new, new.flags_differ_from(old)
