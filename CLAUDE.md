@@ -41,7 +41,7 @@ Status: the backend tracking core is built and deployed (https://farmtwin.onrend
 ## Backend commands (run in `backend/`)
 
 - Run locally: `uv run uvicorn farmtwin.api.main:app --reload`
-- Tests: `uv run pytest -m "not slow"` (about 3 min). `uv run pytest` runs everything, including the 30,000-point offline sync test (about 5 min). One file: `uv run pytest tests/test_history_api.py`.
+- Tests: `uv run pytest -m "not slow"` (about 12 min against Neon). `uv run pytest` runs everything, including the slow tests: the 30,000-point offline sync test and the section-geometry property tests (about 25 min in total). One file: `uv run pytest tests/test_history_api.py`.
 - Lint and format: `uv run ruff check .` and `uv run ruff format .`
 - Migrations: `uv run alembic upgrade head`. This targets `DATABASE_URL`, which is the production Neon branch.
 - Admin tool: `uv run farmtwin-admin --help` (devices, machines, assignments, settings, admin token).
@@ -61,7 +61,7 @@ Android and dashboard commands don't exist yet. Add them here once their OpenSpe
 2. Create one branch per piece of work: `git switch -c <type>/<short-name>`, where type is `feat`, `fix`, `docs` or `chore` (for example `feat/backend-farm-planning`). One OpenSpec change usually gets one branch.
 3. Commit in small steps, then `git push -u origin <branch>`.
 4. Open a pull request into `main` on GitHub and fill in the template (`.github/pull_request_template.md`).
-5. CI (`.github/workflows/ci.yml`) runs two required checks: **Backend: lint and tests** (ruff, then pytest without the slow test, against a throwaway PostGIS container) and **OpenSpec: validate** (`openspec validate --all --strict`).
+5. CI (`.github/workflows/ci.yml`) runs two required checks: **Backend: lint and tests** (ruff, pytest without the slow tests, then the section-geometry property tests, all against a throwaway PostGIS container, in about a minute) and **OpenSpec: validate** (`openspec validate --all --strict`).
 6. The user is the only reviewer, so no approval is required: when CI is green, **squash and merge**. GitHub deletes the branch afterwards. Merging a `backend/` change into `main` redeploys Render.
 7. Back locally: `git switch main`, `git pull`, and delete the local branch with `git branch -d <branch>`.
 

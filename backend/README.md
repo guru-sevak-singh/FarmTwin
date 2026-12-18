@@ -201,16 +201,17 @@ tolerance with `farmtwin-admin settings set --section-tolerance-m`.
 ## Tests
 
 Tests use the Neon `test` branch (`FARMTWIN_TEST_DATABASE_URL`). Each run creates its
-own schema there and drops it afterwards. Quick run (about 3 minutes, skips the
-30,000-point offline sync test):
+own schema there and drops it afterwards. Every query crosses the network to Neon,
+so runs are slow locally. Quick run (about 12 minutes, skips the slow tests):
 
 ```powershell
 uv run pytest -m "not slow"
 ```
 
-Everything, including the slow tests (the offline sync test, and the section-geometry
-property tests, which make thousands of small queries and take about 20 minutes over
-the network to Neon; CI runs them against its own local database in seconds):
+Everything, about 25 minutes. The slow tests are the 30,000-point offline sync test
+(about 2 minutes) and the section-geometry property tests, which make thousands of
+small queries (about 11 minutes). CI runs all of them against its own local database
+in about a minute:
 
 ```powershell
 uv run pytest
