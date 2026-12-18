@@ -139,6 +139,7 @@ set, they answer 401.
 |---|---|---|
 | `GET /health` | none | Liveness check (no database access) |
 | `POST /api/device/points` | device token | Upload 1–500 GPS points, idempotent by point `id` |
+| `GET /api/device/me` | device token | Check the token: the device's ID, name and the server's UTC time; stores nothing |
 | `GET /api/history/points` | admin token | Raw or clean track of a device or machine over ≤31 days |
 | `GET /api/devices` | admin token | Devices with current machine and last-seen times |
 | `GET /api/latest` | admin token | Latest clean point per device |

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds: plain http allowed so the phone can reach the backend on the PC
+     (task 6.1). ServerAddress still refuses http to any public address. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

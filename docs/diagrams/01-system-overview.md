@@ -9,7 +9,7 @@ machines are and where they've been, on top of the farm's walked boundary.
 ```mermaid
 flowchart TB
     subgraph Field["In the field"]
-        Phone["Android phone<br/>(acts as the tractor)<br/>Kotlin + Compose<br/><i>PLANNED: changes 3 and 4</i>"]
+        Phone["Android phone<br/>(acts as the tractor)<br/>Kotlin + Compose<br/><b>BUILT:</b> tracking and sync (change 3)<br/><i>PLANNED: walks and planning (change 4)</i>"]
         Store[("Phone's local store<br/>every point saved here first")]
         Phone --> Store
     end
@@ -31,8 +31,8 @@ flowchart TB
     Admin -- "devices, machines,<br/>settings incl. tolerance and bigha<br/>(direct DB)" --> DB
 ```
 
-How the phone works inside (planned): see [5. Android app: tracking and sync](05-android-app.md)
-and [6. Android app: walks and planning](06-android-walks-planning.md).
+How the phone works inside: see [5. Android app: tracking and sync](05-android-app.md)
+(built) and [6. Android app: walks and planning](06-android-walks-planning.md) (planned).
 
 ## Why it's shaped like this
 
@@ -51,7 +51,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     C1["1. backend-tracking-core<br/><b>DONE, live</b>"] --> C2["2. backend-farm-planning<br/><b>DONE, live</b>"]
-    C2 --> C3["3. android-tracking-app<br/>tracking and sync<br/><i>proposed, see diagram 5</i>"]
+    C2 --> C3["3. android-tracking-app<br/>tracking and sync<br/><b>built</b>, see diagram 5"]
     C3 --> C4["4. android-walks-planning<br/>walks, map, planning<br/><i>proposed, see diagram 6</i>"]
     C4 --> C5["5. dashboard-3d<br/><i>planned</i>"]
 ```

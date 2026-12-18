@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: https only. The debug build overrides this to allow http for testing on the
+     local network; the app itself still refuses http to public addresses (spec phone-setup). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

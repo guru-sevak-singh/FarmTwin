@@ -1,0 +1,12 @@
+# Android Studio / IntelliJ: the project is defined by the Gradle files, not by .idea
+.idea/
+*.iml
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab

@@ -51,7 +51,16 @@ Tests run against the Neon `test` branch (`FARMTWIN_TEST_DATABASE_URL` in `backe
 
 Deployment: Render reads `render.yaml` and builds only `backend/`. Every push to `main` that touches `backend/` redeploys. Render provides uv and Python itself.
 
-Android and dashboard commands don't exist yet. Add them here once their OpenSpec changes create them.
+## Android commands (PowerShell, run in `android/`)
+
+The phone app is being built by `android-tracking-app` (setup, GPS recording, point sync). Setup steps are in `android/README.md`. Gradle needs `$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"`.
+
+- Build: `.\gradlew.bat assembleDebug`. The APK goes to `android\app\build\outputs\apk\debug\app-debug.apk`.
+- Unit tests (Robolectric and MockWebServer, about 1 min): `.\gradlew.bat testDebugUnitTest`
+- Lint: `.\gradlew.bat lintDebug`
+- Install on the phone over USB: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk`
+
+Dashboard commands don't exist yet.
 
 ## Git workflow (branch → PR → merge)
 
