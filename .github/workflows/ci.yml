@@ -1,6 +1,7 @@
 # CI: runs on every pull request to main, and on every push to main.
-# The two job names below ("Backend: lint and tests", "OpenSpec: validate") are the
-# required status checks in the main-branch ruleset; renaming a job means updating it.
+# The job names below ("Backend: lint and tests", "OpenSpec: validate", and once the user
+# adds it to the ruleset "Android: build and unit tests") are the required status checks in
+# the main-branch ruleset; renaming a job means updating it.
 name: CI
 
 on:
@@ -73,6 +74,40 @@ jobs:
       # Slow over the network to Neon, but quick against this local database.
       - name: Section geometry property tests (Hypothesis, 100 examples each)
         run: uv run --frozen pytest tests/test_section_geometry_property.py -rs
+
+  android:
+    name: "Android: build and unit tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+
+      # JDK 21, not 17: Robolectric runs the unit tests against Android 15 (SDK 35), whose
+      # code needs Java 21. The runner image has the Android SDK; Gradle adds platform 35.
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v6
+
+      # Lint, the JVM unit tests (Robolectric and MockWebServer, about a minute, including
+      # one test that waits 50 s like a waking server), and the debug APK.
+      - name: Lint, unit tests and debug build
+        run: ./gradlew lintDebug testDebugUnitTest assembleDebug --console=plain
+
+      - name: Upload test and lint reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-reports
+          path: android/app/build/reports/
+          retention-days: 7
 
   openspec:
     name: "OpenSpec: validate"

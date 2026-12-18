@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All text is here so Hindi or Punjabi can be added later (design non-goals). -->
+<resources>
+    <string name="app_name">FarmTwin</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_recording">Recording</string>
+    <string name="notification_recording_title">FarmTwin is recording</string>
+    <string name="notification_recording_text">Saving a GPS point every second</string>
+
+    <!-- Navigation -->
+    <string name="back">Back</string>
+    <string name="open_setup">Setup</string>
+    <string name="open_permissions">Permissions</string>
+    <string name="open_sync_details">Sync details</string>
+
+    <!-- Home: recording -->
+    <string name="recording_title">Recording</string>
+    <string name="start_recording">Start recording</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="recording_off">Not recording</string>
+    <string name="waiting_for_gps">Waiting for GPS</string>
+    <string name="last_fix">Last fix %1$d s ago</string>
+    <string name="last_accuracy">Accuracy %1$s m</string>
+    <string name="accuracy_unknown">Accuracy unknown</string>
+    <string name="points_today">Points today: %1$d</string>
+    <string name="gps_provider_off">GPS is switched off</string>
+    <string name="need_token_to_record">Save a device token in Setup before recording.</string>
+
+    <!-- Home: sync -->
+    <string name="sync_title">Sync</string>
+    <string name="unsent_points">Unsent points: %1$d</string>
+    <string name="last_upload">Last upload: %1$s</string>
+    <string name="last_upload_never">Last upload: never</string>
+    <string name="server_state">Server: %1$s</string>
+    <string name="server_unknown">not contacted yet</string>
+    <string name="server_reachable">reachable</string>
+    <string name="server_waking">waking up</string>
+    <string name="server_unreachable">unreachable</string>
+    <string name="server_token_rejected">device token not accepted</string>
+    <string name="problem_points">Rejected: %1$d · Conflicting: %2$d</string>
+    <string name="sync_now">Sync now</string>
+
+    <!-- Home: warnings -->
+    <string name="warn_precise_needed">Precise location is needed to record. Allow precise location for FarmTwin.</string>
+    <string name="warn_location_off">Location is turned off. Turn it on to record.</string>
+    <string name="warn_no_background">Recording won\'t resume by itself after a restart. Set location to \"Allow all the time\".</string>
+    <string name="warn_notifications">Notifications are off, so you won\'t see that FarmTwin is recording.</string>
+    <string name="warn_battery">Battery optimisation may stop recording. Exempt FarmTwin from it.</string>
+    <string name="warn_clock_ahead">The phone\'s clock is %1$s ahead of the server.</string>
+    <string name="warn_clock_behind">The phone\'s clock is %1$s behind the server.</string>
+    <string name="warn_device_token_rejected">Device token not accepted. Enter a new device token in Setup; recording continues and points wait on the phone.</string>
+    <string name="warn_uploads_paused">Uploads paused: %1$s. %2$s Press \"Sync now\" to try again.</string>
+    <string name="fix_it">Fix</string>
+    <string name="open_location_settings">Location settings</string>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+
+    <!-- Setup -->
+    <string name="setup_title">Setup</string>
+    <string name="server_address">Server address</string>
+    <string name="server_address_not_url">Enter a full address, such as https://farmtwin.onrender.com</string>
+    <string name="server_address_https_only">Only https addresses are allowed (plain http only to a local network address, for testing).</string>
+    <string name="device_token">Device token</string>
+    <string name="device_token_help">From farmtwin-admin device register</string>
+    <string name="admin_token">Admin token (optional)</string>
+    <string name="admin_token_help">Only needed for planning</string>
+    <string name="saved_token">Saved: %1$s</string>
+    <string name="save_and_check">Save and check</string>
+    <string name="checking">Checking with the server… it may take a minute to wake up.</string>
+    <string name="remove_admin_token">Remove admin token</string>
+    <string name="device_token_none">No device token saved</string>
+    <string name="device_token_unchecked">Device token not checked yet: the server did not answer. It will be checked at the next contact.</string>
+    <string name="device_token_ok">Device token working</string>
+    <string name="device_token_ok_named">Device token working (%1$s)</string>
+    <string name="device_token_rejected">Device token not accepted</string>
+    <string name="admin_token_none">No admin token saved</string>
+    <string name="admin_token_unchecked">Admin token not checked yet</string>
+    <string name="admin_token_ok">Admin token working</string>
+    <string name="admin_token_rejected">Admin token not accepted</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="perm_step1_title">1. Precise location and notifications</string>
+    <string name="perm_step1_text">FarmTwin records the tractor\'s position from the phone\'s satellite receiver, so it needs precise location. The notification shows while it records.</string>
+    <string name="perm_step1_button">Allow precise location</string>
+    <string name="perm_approximate_only">Only approximate location is allowed. Choose \"Precise\" in the location permission.</string>
+    <string name="perm_step2_title">2. Allow all the time</string>
+    <string name="perm_step2_text">So recording can start again by itself after the phone restarts or Android stops the app, set location to \"Allow all the time\". FarmTwin reads location only while recording, shown by its notification.</string>
+    <string name="perm_step2_button">Set \"Allow all the time\"</string>
+    <string name="perm_step3_title">3. Battery optimisation</string>
+    <string name="perm_step3_text">Motorola phones stop background apps to save battery. Exempt FarmTwin so recording is not stopped.</string>
+    <string name="perm_step3_button">Exempt from battery optimisation</string>
+    <string name="perm_location_off">Location is turned off on this phone.</string>
+    <string name="perm_done">Done</string>
+    <string name="open_app_settings">App settings</string>
+
+    <!-- Sync details -->
+    <string name="sync_details_title">Sync details</string>
+    <string name="problem_points_title">Rejected and conflicting points</string>
+    <string name="no_problem_points">None</string>
+    <string name="point_rejected">Rejected: %1$s</string>
+    <string name="point_conflict">Conflict: the server has a different point with this id</string>
+    <string name="pause_error">Uploads paused: %1$s</string>
+</resources>

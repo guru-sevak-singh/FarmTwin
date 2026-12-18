@@ -1,9 +1,5 @@
 # 5. Android app: tracking and sync (change `android-tracking-app`)
 
-> **PLANNED.** Nothing here is built yet. This shows the design in
-> `openspec/changes/android-tracking-app/`. When the change is archived, this banner goes
-> and the diagrams are checked against the code.
-
 **In one sentence:** the phone records its own satellite fixes once a second, saves every
 one on the phone first, and sends them to the backend whenever it can be reached, so
 nothing is lost while the server sleeps or the field has no signal.
@@ -12,8 +8,8 @@ Boundary walks, the map and planning on the phone come in the next change: see
 [6. Android app: walks and planning](06-android-walks-planning.md).
 
 Specs: `openspec/changes/android-tracking-app/specs/` (phone-setup, phone-gps-recording,
-phone-point-sync, and a new `GET /api/device/me` in api-access). Code (planned): `android/`,
-plus one route in `backend/`.
+phone-point-sync, and a new `GET /api/device/me` in api-access). Code: `android/`
+(`recording/`, `sync/`, `setup/`, `data/`, `ui/`), plus `backend/src/farmtwin/api/routes/device.py`.
 
 ## 5.1 Inside the phone
 
@@ -60,6 +56,9 @@ sequenceDiagram
     else 401
         API-->>E: token not accepted
         Note over E: stop sending, keep recording,<br/>ask for a new device token
+    else any other 4xx for the whole batch
+        API-->>E: error code and message
+        Note over E: pause uploads, keep every point UNSENT,<br/>show the error on Home. "Sync now" or<br/>reopening the app tries again
     end
 ```
 
@@ -71,10 +70,13 @@ flowchart TD
     Stop["Farmer taps Stop"] --> Off[("'should be recording' = no")]
     Flag --> Svc["Recording service runs<br/>(notification shown)"]
     Boot["Phone restarted<br/>and unlocked"] --> Check{"'should be<br/>recording'?"}
-    Kill["Android or Motorola<br/>stopped the service"] --> Check
-    Timer["Check every 15 minutes"] --> Check
-    Check -- yes --> BG{"Location allowed<br/>'all the time'?"}
+    Kill["Android or Motorola<br/>killed the app<br/>(service restarts itself: START_STICKY)"] --> Check
+    Timer["Watchdog every 15 minutes<br/>(WorkManager)"] --> Check
+    Open["Farmer opens the app"] --> Check
+    Check -- yes --> Ready{"Precise location<br/>and location on?"}
     Check -- no --> Idle["Stay off"]
+    Ready -- no --> Warn2["Stay off:<br/>Home says what to change"]
+    Ready -- yes --> BG{"Location allowed<br/>'all the time',<br/>or the app is open?"}
     BG -- yes --> Svc
     BG -- no --> Warn["Can't restart by itself:<br/>Home warns the farmer"]
 ```

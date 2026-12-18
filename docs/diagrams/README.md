@@ -6,11 +6,11 @@ archived OpenSpec change (see "Keeping them current" below).
 
 | # | Diagram | What it explains | Status |
 |---|---|---|---|
-| 1 | [System overview](01-system-overview.md) | The parts of FarmTwin and how data moves between them | Backend live, phone and dashboard planned |
+| 1 | [System overview](01-system-overview.md) | The parts of FarmTwin and how data moves between them | Backend live, phone tracking built, walks and dashboard planned |
 | 2 | [How we work](02-dev-workflow.md) | Idea → OpenSpec → branch → PR → CI → merge → deploy | In use |
 | 3 | [Tracking core](03-tracking-core.md) | GPS upload, quality flags, history, live feed, data model | **Built** (change 1, archived) |
 | 4 | [Farm planning](04-farm-planning.md) | Boundary walks, plans, sections, status log, point lookup, data model | **Built** (change 2, archived) |
-| 5 | [Android app: tracking and sync](05-android-app.md) | Recording on the phone, resuming after restarts, offline point sync, token checks | **PLANNED** (change 3) |
+| 5 | [Android app: tracking and sync](05-android-app.md) | Recording on the phone, resuming after restarts, offline point sync, token checks | **Built** (change 3) |
 | 6 | [Android app: walks and planning](06-android-walks-planning.md) | Walks on the phone, the map, the planning queue | **PLANNED** (change 4) |
 
 ## How to view them

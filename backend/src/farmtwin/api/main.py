@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 from farmtwin import __version__
 from farmtwin.api import errors, live
 from farmtwin.api.deps import check_admin_token
+from farmtwin.api.routes import device as device_routes
 from farmtwin.api.routes import farm as farm_routes
 from farmtwin.api.routes import history as history_routes
 from farmtwin.api.routes import locate as locate_routes
@@ -63,6 +64,7 @@ def create_app(
     )
     errors.install(app)
     app.include_router(machine_routes.router)
+    app.include_router(device_routes.router)
     app.include_router(point_routes.router)
     app.include_router(walk_routes.router)
     app.include_router(unit_routes.router)

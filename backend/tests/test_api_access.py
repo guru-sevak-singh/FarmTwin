@@ -109,3 +109,72 @@ def test_health_is_public(client):
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
     assert set(r.json()) == {"status", "version"}
+
+
+# --- GET /api/device/me (device token self-check) ---------------------------------
+
+
+def _parse_z(text):
+    from datetime import datetime
+
+    assert text.endswith("Z")
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def test_device_me_valid_token(client, new_device):
+    from datetime import UTC, datetime, timedelta
+
+    dev, token = new_device("Moto G45")
+    r = client.get("/api/device/me", headers=bearer(token))
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body) == {"device_id", "name", "server_time"}
+    assert body["device_id"] == str(dev.id)
+    assert body["name"] == "Moto G45"
+    assert abs(_parse_z(body["server_time"]) - datetime.now(UTC)) < timedelta(seconds=30)
+
+
+def test_device_me_missing_token(client):
+    r = client.get("/api/device/me")
+    assert r.status_code == 401 and r.json()["error"] == "missing_token"
+
+
+def test_device_me_unknown_token(client):
+    r = client.get("/api/device/me", headers=bearer("ftd_doesnotexist"))
+    assert r.status_code == 401 and r.json()["error"] == "invalid_token"
+
+
+def test_device_me_revoked_token(client, new_device, engine):
+    dev, token = new_device()
+    with engine.begin() as conn:
+        device_service.revoke(conn, str(dev.id))
+    r = client.get("/api/device/me", headers=bearer(token))
+    assert r.status_code == 401 and r.json()["error"] == "invalid_token"
+
+
+def test_device_me_admin_token_refused(client, admin_headers):
+    r = client.get("/api/device/me", headers=admin_headers)
+    assert r.status_code == 401 and r.json()["error"] == "invalid_token"
+
+
+def test_device_me_stores_nothing(client, new_device, engine):
+    from sqlalchemy import text
+
+    def snapshot():
+        with engine.connect() as conn:
+            counts = {
+                t: conn.execute(text(f"SELECT count(*) FROM {t}")).scalar_one()
+                for t in ("device", "gps_point", "walk", "upload_conflict")
+            }
+            row = (
+                conn.execute(text("SELECT * FROM device WHERE id = :id"), {"id": dev.id})
+                .mappings()
+                .one()
+            )
+        return counts, dict(row)
+
+    dev, token = new_device()
+    before = snapshot()
+    for _ in range(100):
+        assert client.get("/api/device/me", headers=bearer(token)).status_code == 200
+    assert snapshot() == before
