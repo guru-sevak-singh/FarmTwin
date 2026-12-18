@@ -2,31 +2,12 @@
 
 ## Purpose
 
-Turns a boundary walked with the phone into an accurate, valid polygon, built on the server from the walk's own clean GPS points, while keeping the raw walk forever.
+Turns a boundary walked with the phone into an accurate, valid polygon, built on the server from the walk's own clean GPS points, while keeping the raw walk forever. Walk points are ordinary GPS points tagged with a `walk_id` (see gps-ingestion), checked against a walking-speed limit (see gps-quality).
 
 ## ADDED Requirements
 
-### Requirement: Points carry an optional walk ID
-A point in `POST /api/device/points` MAY include `walk_id` (a client-generated UUID). It SHALL be stored with the point as part of the raw data. Points without it are unaffected. A `walk_id` that is not a UUID SHALL reject that point with reason `walk_id_invalid`.
-
-#### Scenario: Walk points uploaded
-- **WHEN** the phone uploads 120 points that all have walk_id W
-- **THEN** all 120 are stored with walk_id W
-
-#### Scenario: Old clients unaffected
-- **WHEN** a point arrives without walk_id
-- **THEN** it is stored exactly as before, with no walk
-
-### Requirement: Walking speed limit for walk points
-For a jump check that ends at a point with a walk_id, the speed limit SHALL be the walk speed limit (default 15 km/h, configurable with the admin command) instead of a machine's limit.
-
-#### Scenario: GPS spike during a walk
-- **GIVEN** a walker moving at 5 km/h
-- **WHEN** one walk point jumps 40 m sideways and the next point returns
-- **THEN** that point is flagged impossible_jump, even if the device is assigned to a 40 km/h tractor
-
 ### Requirement: Finishing a walk
-`POST /api/walks/{walk_id}/finish` SHALL accept a device or admin token and a body `{"point_count": n}`. It SHALL succeed only when exactly n points with that walk_id from that device are stored. Fewer points SHALL return 409 `walk_incomplete`, with the stored and expected counts. Finishing an already-finished walk SHALL return the same result.
+`POST /api/device/walks/{walk_id}/finish` SHALL accept the device token of the phone that recorded the walk, and a body `{"point_count": n}`. Like every device endpoint, it SHALL NOT accept the admin token. It SHALL succeed only when exactly n points with that walk_id from that device are stored. Fewer points SHALL return 409 `walk_incomplete`, with the stored and expected counts. Finishing an already-finished walk SHALL return the same result.
 
 #### Scenario: Phone finishes before its points are synced
 - **GIVEN** the phone recorded 300 walk points but only 200 have been uploaded

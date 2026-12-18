@@ -15,11 +15,11 @@ A plan SHALL be active at a UTC instant t when it is not archived, has a start d
 - **THEN** the plan is active for that point
 
 ### Requirement: Locate a point
-`GET /api/locate` (admin or device token) SHALL accept either `point_id`, or `lat`, `lon` and `at` (UTC). It SHALL return:
+`GET /api/locate` (admin token) SHALL accept either `point_id`, or `lat`, `lon` and `at` (UTC). It SHALL return:
 - `in_farm`: whether the point lies inside the current farm boundary
 - one entry per active plan whose non-removed section covers the point, with plan ID and name, section ID and name, crop and purpose
 
-Boundaries SHALL count as inside. A point on a shared edge SHALL return both sections.
+Boundaries SHALL count as inside. A point on a shared edge, or inside an overlap that is within the section tolerance (see field-sections), SHALL return both sections.
 
 #### Scenario: Two overlapping plans
 - **GIVEN** at time t, plans P and Q are both active and the point lies in P's section A and Q's section C

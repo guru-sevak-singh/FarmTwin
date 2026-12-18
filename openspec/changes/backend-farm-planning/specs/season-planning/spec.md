@@ -7,7 +7,7 @@ Lets the farmer divide the farm per season into a plan of sections, created fres
 ## ADDED Requirements
 
 ### Requirement: Create a season plan
-`POST /api/plans` (device or admin token) SHALL create a plan from:
+`POST /api/plans` (admin token) SHALL create a plan from:
 - `id` (client UUID)
 - `agricultural_year`: `YYYY-YY`, where YY is the last two digits of YYYY+1, e.g. `2026-27`
 - `season_type`: rabi, kharif, zaid or other
@@ -27,6 +27,10 @@ The plan SHALL record the farm boundary version that was current at creation. A 
 #### Scenario: No farm boundary yet
 - **WHEN** a plan is created before any farm boundary exists
 - **THEN** the response is 409 no_farm_boundary
+
+#### Scenario: Device token cannot write plans
+- **WHEN** a plan is created with a device token instead of the admin token
+- **THEN** the response is 401, as for every non-device endpoint (see api-access)
 
 ### Requirement: No calendar assumptions
 The system SHALL NOT derive or require season dates, financial years or working hours. Any number of plans may exist per agricultural year and season type, and plans may overlap in time.
