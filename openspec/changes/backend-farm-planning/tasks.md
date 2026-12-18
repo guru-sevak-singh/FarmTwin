@@ -17,9 +17,9 @@
 
 ## 4. Farm and plans
 
-- [ ] 4.1 Implement `PUT/GET /api/farm` and `POST/GET /api/farm/boundaries` (versions, idempotent by id, walk_not_finished); verify the farm-boundary scenarios
-- [ ] 4.2 Put every planning endpoint behind the existing admin-token dependency (D10), and implement plan create, list, read and patch/archive with agricultural-year validation; verify the season-planning scenarios except copying, including that a device token gets 401
-- [ ] 4.3 Implement plan copying with deterministic section IDs (D6); verify that the copy has identical sections and no events, the source is unchanged byte for byte, and a retried copy returns the same IDs
+- [x] 4.1 Implement `PUT/GET /api/farm` and `POST/GET /api/farm/boundaries` (versions, idempotent by id, walk_not_finished); verify the farm-boundary scenarios
+- [x] 4.2 Put every planning endpoint behind the existing admin-token dependency (D10), and implement plan create, list, read and patch/archive with agricultural-year validation; verify the season-planning scenarios except copying, including that a device token gets 401
+- [x] 4.3 Implement plan copying with deterministic section IDs (D6); verify that the copy has identical sections and no events, the source is unchanged byte for byte, and a retried copy returns the same IDs
 
 ## 5. Sections and geometry rules
 

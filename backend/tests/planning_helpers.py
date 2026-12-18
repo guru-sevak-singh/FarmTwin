@@ -2,6 +2,10 @@
 converted exactly to WGS84 longitude/latitude, and walks stored straight in the
 database (the walk-finish path itself is tested in test_walks.py).
 
+Shapes are in UTM grid metres. Here (76.8 E, about 180 km from the zone's central
+meridian) a grid metre is about 1.00004 true metres, so areas on the ellipsoid are
+about 0.008% larger than grid areas: compare areas with a relative tolerance.
+
 Every test draws on its own `Site`, kilometres away from any other test's, because
 the farm is a single row shared by the whole test session.
 """
@@ -116,3 +120,37 @@ def finish(client, headers: dict, walk_id, point_count: int):
     return client.post(
         f"/api/device/walks/{walk_id}/finish", json={"point_count": point_count}, headers=headers
     )
+
+
+# --- farm and plans through the API ------------------------------------------------
+
+
+def walk_finished(engine, device_id, site: Site, ring: Ring) -> uuid.UUID:
+    with engine.begin() as conn:
+        return insert_walk(conn, device_id, site, ring)
+
+
+def farm_with_boundary(client, admin_headers, engine, device_id, site: Site, ring: Ring) -> dict:
+    """Make sure the farm exists and give it a new boundary version drawn on `site`."""
+    r = client.put("/api/farm", json={"name": "Test farm"}, headers=admin_headers)
+    assert r.status_code == 200, r.text
+    w = walk_finished(engine, device_id, site, ring)
+    r = client.post(
+        "/api/farm/boundaries",
+        json={"id": str(uuid.uuid4()), "walk_id": str(w)},
+        headers=admin_headers,
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def new_plan(client, admin_headers, **over) -> dict:
+    body = {
+        "id": str(uuid.uuid4()),
+        "agricultural_year": "2026-27",
+        "season_type": "rabi",
+        "name": "Rabi wheat",
+    } | over
+    r = client.post("/api/plans", json=body, headers=admin_headers)
+    assert r.status_code == 201, r.text
+    return r.json()
