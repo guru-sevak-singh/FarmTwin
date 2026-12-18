@@ -1,0 +1,83 @@
+# CI: runs on every pull request to main, and on every push to main.
+# The two job names below ("Backend: lint and tests", "OpenSpec: validate") are the
+# required status checks in the main-branch ruleset; renaming a job means updating it.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A new push to the same PR cancels the run that is still going for the old commit.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: "Backend: lint and tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+
+    # A throwaway PostGIS database that exists only for this run. The tests create
+    # their own schema in it (backend/tests/conftest.py), so no Neon secrets are needed.
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: farmtwin
+          POSTGRES_PASSWORD: farmtwin
+          POSTGRES_DB: farmtwin_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U farmtwin -d farmtwin_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Setting this URL is what makes the database tests run instead of skip.
+      FARMTWIN_TEST_DATABASE_URL: postgresql://farmtwin:farmtwin@localhost:5432/farmtwin_test
+      FARMTWIN_ENV: test
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        # setup-uv publishes only full version tags (no floating "v10"), so pin exactly.
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install Python and dependencies (from uv.lock)
+        run: uv sync --frozen
+
+      - name: Lint (ruff check)
+        run: uv run --frozen ruff check .
+
+      - name: Formatting (ruff format --check)
+        run: uv run --frozen ruff format --check .
+
+      - name: Tests (everything except the slow offline-sync test)
+        run: uv run --frozen pytest -m "not slow" -rs
+
+  openspec:
+    name: "OpenSpec: validate"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate all specs and changes
+        run: npx --yes @fission-ai/openspec@2.4.0 validate --all --strict
+        env:
+          OPENSPEC_TELEMETRY: "0"
