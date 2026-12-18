@@ -12,6 +12,7 @@ from farmtwin.api.deps import check_admin_token
 from farmtwin.api.routes import history as history_routes
 from farmtwin.api.routes import machines as machine_routes
 from farmtwin.api.routes import points as point_routes
+from farmtwin.api.routes import units as unit_routes
 from farmtwin.api.routes import walks as walk_routes
 from farmtwin.config import Settings, get_settings
 from farmtwin.db.engine import make_engine
@@ -60,6 +61,7 @@ def create_app(
     app.include_router(machine_routes.router)
     app.include_router(point_routes.router)
     app.include_router(walk_routes.router)
+    app.include_router(unit_routes.router)
     app.include_router(history_routes.router)
     app.include_router(live.router)
 

@@ -13,7 +13,7 @@
 
 ## 3. Areas and units
 
-- [ ] 3.1 Implement the area objects (m², ha, acres, killa, optional bigha) and `GET /api/units`; verify the known-square test against pyproj and the bigha configured and unconfigured scenarios
+- [x] 3.1 Implement the area objects (m², ha, acres, killa, optional bigha) and `GET /api/units`; verify the known-square test against pyproj and the bigha configured and unconfigured scenarios
 
 ## 4. Farm and plans
 
