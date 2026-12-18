@@ -9,7 +9,7 @@
 
 - [x] 2.1 Create the Android Studio project in `android/` (single `app` module, Kotlin DSL, Gradle wrapper, `gradle/libs.versions.toml`, package `farm.farmtwin.app`, minSdk 29, target and compileSdk 35, Compose + Material 3), replace the stray `.idea/` files with a proper `android/.gitignore`, and verify `.\gradlew.bat assembleDebug` builds and the empty app opens on the Moto G45
 - [x] 2.2 Add the dependencies from design D4, D5, D7 and D10 (Room, WorkManager, DataStore, OkHttp, kotlinx.serialization, JUnit, MockWebServer, Robolectric) and verify `.\gradlew.bat testDebugUnitTest` runs a placeholder test
-- [ ] 2.3 Add the "Android: build and unit tests" job to `.github/workflows/ci.yml` (design D11) and verify it passes on the PR
+- [x] 2.3 Add the "Android: build and unit tests" job to `.github/workflows/ci.yml` (design D11) and verify it passes on the PR
 - [x] 2.4 Add the Android commands (build, test, install with adb, where the APK is written) and status to `CLAUDE.md`, and an `android/README.md` with Windows and PowerShell setup steps, and verify each command runs as written
 
 ## 3. Setup and tokens (spec phone-setup)
@@ -43,7 +43,7 @@
 
 ## 7. Diagrams
 
-- [ ] 7.1 Update `docs/diagrams/05-android-app.md`, the `GET /api/device/me` parts of `03-tracking-core.md`, `01-system-overview.md` and `docs/diagrams/README.md` to match what was built, remove the PLANNED marks for this change, and verify the Mermaid renders on GitHub in the PR
+- [x] 7.1 Update `docs/diagrams/05-android-app.md`, the `GET /api/device/me` parts of `03-tracking-core.md`, `01-system-overview.md` and `docs/diagrams/README.md` to match what was built, remove the PLANNED marks for this change, and verify the Mermaid renders on GitHub in the PR
 
 ## Workflow follow-up
 
