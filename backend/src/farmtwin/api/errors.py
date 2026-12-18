@@ -3,6 +3,8 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from farmtwin.services.errors import ServiceError
+
 
 class APIError(Exception):
     def __init__(self, status: int, code: str, message: str, headers: dict | None = None):
@@ -23,4 +25,10 @@ def install(app: FastAPI) -> None:
             {"error": exc.code, "message": exc.message},
             status_code=exc.status,
             headers=exc.headers,
+        )
+
+    @app.exception_handler(ServiceError)
+    async def _handle_service(_: Request, exc: ServiceError) -> JSONResponse:
+        return JSONResponse(
+            {"error": exc.code, "message": exc.message, **exc.details}, status_code=exc.status
         )

@@ -50,8 +50,9 @@ class Store:
 @st.composite
 def tracks(draw):
     """A random track with jitter, spikes, excursions, gaps, relocations, bad accuracy,
-    duplicate timestamps and future timestamps."""
+    duplicate timestamps, future timestamps, and runs of boundary-walk points."""
     n = draw(st.integers(5, 120))
+    walk = None
     x = y = 0.0
     t = 0.0
     pts = []
@@ -69,7 +70,9 @@ def tracks(draw):
             py += draw(st.floats(-400, 400))
         acc = draw(st.sampled_from([3.0, 5.0, 8.0, 15.0, 25.0, None])) if kind == "badacc" else 5.0
         delay = -3600.0 if kind == "future" else 30.0
-        pts.append(at(px, py, t, acc=acc, received_delay_s=delay))
+        if draw(st.integers(0, 9)) == 0:  # start or stop a walk now and then
+            walk = None if walk else uuid.uuid4()
+        pts.append(at(px, py, t, acc=acc, received_delay_s=delay, walk_id=walk))
     return pts
 
 
@@ -77,12 +80,15 @@ def tracks(draw):
 @given(
     pts=tracks(),
     n=st.integers(1, 5),
-    limit=st.sampled_from([None, 15.0, 40.0]),
+    limit=st.sampled_from([None, 15.0, 40.0, "walk"]),
     data=st.data(),
 )
 def test_flags_independent_of_arrival_order_and_batching(pts, n, limit, data):
     s = QualitySettings(max_spike_run=n)
-    limit_fn = (lambda p: limit) if limit else None
+    if limit == "walk":  # walk points get the walk limit (D9), others the default
+        limit_fn = lambda p: 15.0 if p.walk_id else None  # noqa: E731
+    else:
+        limit_fn = (lambda p: limit) if limit else None
     expected = compute_flags(sorted(pts, key=sort_key), s, limit_fn)
 
     shuffled = data.draw(st.permutations(pts))

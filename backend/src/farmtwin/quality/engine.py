@@ -70,6 +70,9 @@ class QPoint:
     lat: float
     lon: float
     accuracy_m: float | None
+    # Set for points recorded during a boundary walk. The engine itself ignores it;
+    # the caller's speed-limit function uses it to pick the walk limit (design D9).
+    walk_id: uuid.UUID | None = None
 
 
 def sort_key(p: QPoint) -> tuple[datetime, int]:
@@ -78,7 +81,8 @@ def sort_key(p: QPoint) -> tuple[datetime, int]:
 
 
 # Speed limit in km/h for the step that ends at the given point. The caller resolves
-# the machine assigned at that point's recorded_at (or returns None for "use default").
+# it from the point: the walk limit for walk points, otherwise the machine assigned at
+# that point's recorded_at (or None for "use default").
 SpeedLimitFn = Callable[[QPoint], float | None]
 
 

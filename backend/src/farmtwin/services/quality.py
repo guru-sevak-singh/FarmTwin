@@ -19,6 +19,16 @@ class AllSettings:
     quality: qe.QualitySettings
     segment_gap_s: float
     backfill_threshold_s: float
+    # farm planning (change backend-farm-planning)
+    walk_speed_limit_kmh: float = 15.0
+    section_tolerance_m: float = 0.5
+    bigha_m2: float | None = None
+
+    def flags_differ_from(self, other: AllSettings) -> bool:
+        """Whether flags computed with these settings may differ from `other`'s."""
+        return (
+            self.quality != other.quality or self.walk_speed_limit_kmh != other.walk_speed_limit_kmh
+        )
 
 
 SETTING_NAMES = (
@@ -28,6 +38,9 @@ SETTING_NAMES = (
     "future_tolerance_s",
     "segment_gap_s",
     "backfill_threshold_s",
+    "walk_speed_limit_kmh",
+    "section_tolerance_m",
+    "bigha_m2",
 )
 
 
@@ -42,6 +55,9 @@ def load_settings(conn: Connection) -> AllSettings:
         ),
         segment_gap_s=r["segment_gap_s"],
         backfill_threshold_s=r["backfill_threshold_s"],
+        walk_speed_limit_kmh=r["walk_speed_limit_kmh"],
+        section_tolerance_m=r["section_tolerance_m"],
+        bigha_m2=r["bigha_m2"],
     )
 
 
@@ -55,9 +71,12 @@ def lock_device(conn: Connection, device_id: uuid.UUID) -> None:
 
 
 class _SpeedLimits:
-    """Max speed of the machine a device was on at a given time (None = default)."""
+    """Speed limit for the step ending at a point (spec gps-quality): the walk limit
+    for points with a walk_id, else the max speed of the machine the device was on at
+    that time (None = use the default limit)."""
 
-    def __init__(self, conn: Connection, device_id: uuid.UUID) -> None:
+    def __init__(self, conn: Connection, device_id: uuid.UUID, walk_limit_kmh: float) -> None:
+        self._walk_limit = walk_limit_kmh
         rows = conn.execute(
             text(
                 "SELECT lower(a.valid), upper(a.valid), m.max_speed_kmh "
@@ -70,6 +89,8 @@ class _SpeedLimits:
         self._rows = rows
 
     def __call__(self, p: qe.QPoint) -> float | None:
+        if p.walk_id is not None:
+            return self._walk_limit
         i = bisect.bisect_right(self._starts, p.recorded_at) - 1
         if i < 0:
             return None
@@ -78,14 +99,14 @@ class _SpeedLimits:
 
 
 _POINT_COLS = (
-    "p.id, p.recorded_at, p.received_at, p.lat, p.lon, p.accuracy_m, "
+    "p.id, p.recorded_at, p.received_at, p.lat, p.lon, p.accuracy_m, p.walk_id, "
     "COALESCE(q.flags, '{}') AS flags"
 )
 _FROM = "FROM gps_point p LEFT JOIN point_quality q ON q.point_id = p.id WHERE p.device_id = :d"
 
 
 def _stored(row) -> tuple[qe.QPoint, qe.Flags]:
-    return qe.QPoint(row[0], row[1], row[2], row[3], row[4], row[5]), frozenset(row[6])
+    return qe.QPoint(*row[:7]), frozenset(row[7])
 
 
 def _fetchers(conn: Connection, device_id: uuid.UUID):
@@ -136,7 +157,7 @@ def update_after_insert(
     conn: Connection,
     device_id: uuid.UUID,
     new_points: Sequence[qe.QPoint],
-    settings: qe.QualitySettings,
+    settings: AllSettings,
 ) -> tuple[dict[uuid.UUID, qe.Flags], list[FlagChange]]:
     """Windowed recomputation after inserting `new_points` (already in gps_point,
     same transaction). Returns the new points' flags, and the changes to flags of
@@ -154,7 +175,11 @@ def update_after_insert(
         return rows
 
     result = qe.recompute_after_insert(
-        new_points, before, from_recording, settings, _SpeedLimits(conn, device_id)
+        new_points,
+        before,
+        from_recording,
+        settings.quality,
+        _SpeedLimits(conn, device_id, settings.walk_speed_limit_kmh),
     )
     new_ids = {p.id for p in new_points}
     changed = {
@@ -170,7 +195,8 @@ def recompute_devices(
 ) -> list[FlagChange]:
     """Full recomputation (settings, machine speed or assignment changed).
     Returns every point whose flags changed."""
-    settings = load_settings(conn).quality
+    all_settings = load_settings(conn)
+    settings = all_settings.quality
     if device_ids is None:
         device_ids = [r[0] for r in conn.execute(text("SELECT id FROM device ORDER BY id"))]
     changes: list[FlagChange] = []
@@ -186,7 +212,8 @@ def recompute_devices(
             return [p for p, _ in rows]
 
         batch: dict[uuid.UUID, qe.Flags] = {}
-        for pid, f in qe.compute_flags_chunked(fetch, settings, _SpeedLimits(conn, device_id)):
+        limits = _SpeedLimits(conn, device_id, all_settings.walk_speed_limit_kmh)
+        for pid, f in qe.compute_flags_chunked(fetch, settings, limits):
             if stored.get(pid) != f:
                 batch[pid] = f
                 changes.append(FlagChange(pid, sorted(f)))
@@ -198,7 +225,7 @@ def recompute_devices(
 
 
 def as_qpoints(rows: Iterable[tuple]) -> list[qe.QPoint]:
-    """(id, recorded_at, received_at, lat, lon, accuracy_m) rows → QPoints."""
+    """(id, recorded_at, received_at, lat, lon, accuracy_m[, walk_id]) rows → QPoints."""
     return [qe.QPoint(*r) for r in rows]
 
 
@@ -222,17 +249,21 @@ def notify_changes(conn: Connection, changes: Sequence[FlagChange]) -> None:
         conn.execute(text("SELECT pg_notify(:ch, :p)"), {"ch": NOTIFY_CHANNEL, "p": payload})
 
 
-def update_settings(conn: Connection, **values: float | int) -> tuple[AllSettings, bool]:
-    """Change settings; returns (new settings, whether flags must be recomputed)."""
+def update_settings(conn: Connection, **values: float | int | None) -> tuple[AllSettings, bool]:
+    """Change settings; returns (new settings, whether flags must be recomputed).
+    Only `bigha_m2` may be set to None (= not configured)."""
     unknown = set(values) - set(SETTING_NAMES)
     if unknown:
         raise ValueError(f"Unknown settings: {', '.join(sorted(unknown))}")
     if not values:
         return load_settings(conn), False
+    nulls = {k for k, v in values.items() if v is None} - {"bigha_m2"}
+    if nulls:
+        raise ValueError(f"These settings cannot be unset: {', '.join(sorted(nulls))}")
     old = load_settings(conn)
     assignments = ", ".join(f"{k} = :{k}" for k in values)
     conn.execute(
         text(f"UPDATE settings SET {assignments}, updated_at = now() WHERE id = 1"), values
     )
     new = load_settings(conn)  # CHECK constraints reject invalid values
-    return new, new.quality != old.quality
+    return new, new.flags_differ_from(old)

@@ -32,7 +32,7 @@ _OPTIONAL_NUMBERS = (
     "battery_pct",
 )
 # Fields kept from the payload; anything else is ignored (but preserved in `raw`).
-KNOWN_FIELDS = ("id", "recorded_at", "lat", "lon", *_OPTIONAL_NUMBERS, "provider")
+KNOWN_FIELDS = ("id", "recorded_at", "lat", "lon", *_OPTIONAL_NUMBERS, "provider", "walk_id")
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +48,7 @@ class ValidPoint:
     bearing_deg: float | None
     battery_pct: float | None
     provider: str | None
+    walk_id: uuid.UUID | None  # boundary walk the point belongs to (spec gps-ingestion)
     raw: dict[str, Any]  # the point exactly as received
 
 
@@ -89,6 +90,18 @@ def _recorded_at(value: Any) -> datetime:
     return dt.astimezone(UTC)
 
 
+def _walk_id(value: Any) -> uuid.UUID | None:
+    """Optional; absent or null means the point is not part of a walk."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise _Invalid("walk_id_invalid")
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        raise _Invalid("walk_id_invalid") from None
+
+
 def validate_point(item: Any) -> ValidPoint | Rejected:
     if not isinstance(item, dict):
         return Rejected(None, "not_an_object")
@@ -116,6 +129,7 @@ def validate_point(item: Any) -> ValidPoint | Rejected:
         provider = item.get("provider")
         if provider is not None and not isinstance(provider, str):
             raise _Invalid("provider_invalid")
+        walk_id = _walk_id(item.get("walk_id"))
     except _Invalid as e:
         return Rejected(echo_id, e.reason)
     return ValidPoint(
@@ -124,6 +138,7 @@ def validate_point(item: Any) -> ValidPoint | Rejected:
         lat=lat,
         lon=lon,
         provider=provider,
+        walk_id=walk_id,
         raw=item,
         **optional,
     )

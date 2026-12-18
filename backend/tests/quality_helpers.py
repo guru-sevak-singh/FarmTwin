@@ -11,7 +11,14 @@ T0 = datetime(2026, 12, 1, 4, 30, tzinfo=UTC)
 _M_PER_DEG_LAT = 111_320.0
 
 
-def at(x_m: float, y_m: float, t_s: float, acc: float | None = 5.0, received_delay_s=60.0):
+def at(
+    x_m: float,
+    y_m: float,
+    t_s: float,
+    acc: float | None = 5.0,
+    received_delay_s=60.0,
+    walk_id: uuid.UUID | None = None,
+):
     """Point x metres east, y metres north of the base, t seconds after T0."""
     lat = BASE_LAT + y_m / _M_PER_DEG_LAT
     lon = BASE_LON + x_m / (_M_PER_DEG_LAT * math.cos(math.radians(BASE_LAT)))
@@ -23,6 +30,7 @@ def at(x_m: float, y_m: float, t_s: float, acc: float | None = 5.0, received_del
         lat=lat,
         lon=lon,
         accuracy_m=acc,
+        walk_id=walk_id,
     )
 
 

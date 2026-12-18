@@ -31,7 +31,7 @@ assign_app = typer.Typer(help="Which device rides on which machine, and when.")
 app.add_typer(admin_token_app, name="admin-token", no_args_is_help=True)
 app.add_typer(machine_app, name="machine", no_args_is_help=True)
 app.add_typer(assign_app, name="assign", no_args_is_help=True)
-settings_app = typer.Typer(help="Quality thresholds and history settings.")
+settings_app = typer.Typer(help="Quality thresholds, history and farm-planning settings.")
 app.add_typer(settings_app, name="settings", no_args_is_help=True)
 
 
@@ -333,12 +333,15 @@ _SETTING_HELP = {
     "future_tolerance_s": "Allowed clock lead before flagging a future timestamp (s)",
     "segment_gap_s": "Gap that starts a new track segment in history (s)",
     "backfill_threshold_s": "Age after which live points are marked backfill (s)",
+    "walk_speed_limit_kmh": "Speed limit for boundary-walk points (km/h)",
+    "section_tolerance_m": "Widest allowed section overlap / outside-farm strip (m)",
+    "bigha_m2": "Size of one bigha in m2 (not set = bigha not shown)",
 }
 
 
 @settings_app.command("show")
 def settings_show(ctx: typer.Context) -> None:
-    """Show the quality and history settings."""
+    """Show the quality, history and farm-planning settings."""
     with _engine(ctx).connect() as conn:
         s = quality.load_settings(conn)
     values = {
@@ -348,9 +351,13 @@ def settings_show(ctx: typer.Context) -> None:
         "future_tolerance_s": s.quality.future_tolerance_s,
         "segment_gap_s": s.segment_gap_s,
         "backfill_threshold_s": s.backfill_threshold_s,
+        "walk_speed_limit_kmh": s.walk_speed_limit_kmh,
+        "section_tolerance_m": s.section_tolerance_m,
+        "bigha_m2": s.bigha_m2,
     }
     for name, value in values.items():
-        typer.echo(f"{name:24} {value:<8g}  {_SETTING_HELP[name]}")
+        shown = "not set" if value is None else f"{value:g}"
+        typer.echo(f"{name:24} {shown:<8}  {_SETTING_HELP[name]}")
 
 
 @settings_app.command("set")
@@ -362,8 +369,23 @@ def settings_set(
     future_tolerance_s: Annotated[float | None, typer.Option()] = None,
     segment_gap_s: Annotated[float | None, typer.Option()] = None,
     backfill_threshold_s: Annotated[float | None, typer.Option()] = None,
+    walk_speed_limit_kmh: Annotated[
+        float | None, typer.Option(help="Speed limit for boundary-walk points (km/h)")
+    ] = None,
+    section_tolerance_m: Annotated[
+        float | None,
+        typer.Option(help="Widest allowed section overlap or outside-farm strip (m)"),
+    ] = None,
+    bigha_m2: Annotated[
+        float | None, typer.Option(help="Size of one bigha in m2 (local; e.g. 2529.29)")
+    ] = None,
+    unset_bigha: Annotated[
+        bool, typer.Option("--unset-bigha", help="Stop showing areas in bigha")
+    ] = False,
 ) -> None:
     """Change settings. Quality changes recompute flags; raw points are never changed."""
+    if unset_bigha and bigha_m2 is not None:
+        _fail("Give either --bigha-m2 or --unset-bigha, not both")
     values = {
         k: v
         for k, v in {
@@ -373,9 +395,14 @@ def settings_set(
             "future_tolerance_s": future_tolerance_s,
             "segment_gap_s": segment_gap_s,
             "backfill_threshold_s": backfill_threshold_s,
+            "walk_speed_limit_kmh": walk_speed_limit_kmh,
+            "section_tolerance_m": section_tolerance_m,
+            "bigha_m2": bigha_m2,
         }.items()
         if v is not None
     }
+    if unset_bigha:
+        values["bigha_m2"] = None
     if not values:
         _fail("Give at least one setting to change (see --help)")
     try:
@@ -384,6 +411,9 @@ def settings_set(
             if recompute:
                 _after_quality_inputs_changed(conn)
     except IntegrityError:
-        _fail("Value out of range (thresholds must be >= 0, speeds and N must be > 0)")
+        _fail(
+            "Value out of range (thresholds and tolerances must be >= 0; "
+            "speeds, N and the bigha size must be > 0)"
+        )
     typer.echo("Settings updated:")
     ctx.invoke(settings_show, ctx)
