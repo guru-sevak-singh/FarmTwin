@@ -50,3 +50,17 @@ Tests run against the Neon `test` branch (`FARMTWIN_TEST_DATABASE_URL` in `backe
 Deployment: Render reads `render.yaml` and builds only `backend/`. Every push to `main` that touches `backend/` redeploys. Render provides uv and Python itself.
 
 Android and dashboard commands don't exist yet. Add them here once their OpenSpec changes create them.
+
+## Git workflow (branch → PR → merge)
+
+`main` is protected by a GitHub ruleset: nothing is pushed to it directly, and a pull request can merge only when CI is green.
+
+1. Start from an up-to-date `main`: `git switch main` then `git pull`.
+2. Create one branch per piece of work: `git switch -c <type>/<short-name>`, where type is `feat`, `fix`, `docs` or `chore` (for example `feat/backend-farm-planning`). One OpenSpec change usually gets one branch.
+3. Commit in small steps, then `git push -u origin <branch>`.
+4. Open a pull request into `main` on GitHub and fill in the template (`.github/pull_request_template.md`).
+5. CI (`.github/workflows/ci.yml`) runs two required checks: **Backend: lint and tests** (ruff, then pytest without the slow test, against a throwaway PostGIS container) and **OpenSpec: validate** (`openspec validate --all --strict`).
+6. The user is the only reviewer, so no approval is required: when CI is green, **squash and merge**. GitHub deletes the branch afterwards. Merging a `backend/` change into `main` redeploys Render.
+7. Back locally: `git switch main`, `git pull`, and delete the local branch with `git branch -d <branch>`.
+
+Push and merge only when the user asks. Never force-push or push to `main`.
