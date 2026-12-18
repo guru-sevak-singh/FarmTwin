@@ -11,6 +11,7 @@ from farmtwin.api import errors, live
 from farmtwin.api.deps import check_admin_token
 from farmtwin.api.routes import farm as farm_routes
 from farmtwin.api.routes import history as history_routes
+from farmtwin.api.routes import locate as locate_routes
 from farmtwin.api.routes import machines as machine_routes
 from farmtwin.api.routes import plans as plan_routes
 from farmtwin.api.routes import points as point_routes
@@ -68,6 +69,7 @@ def create_app(
     app.include_router(farm_routes.router)
     app.include_router(plan_routes.router)
     app.include_router(section_routes.router)
+    app.include_router(locate_routes.router)
     app.include_router(history_routes.router)
     app.include_router(live.router)
 

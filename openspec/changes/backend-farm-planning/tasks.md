@@ -33,7 +33,7 @@
 
 ## 7. Point location
 
-- [ ] 7.1 Implement `GET /api/locate` (point_id or lat/lon/at) with active-plan rules in the farm's time zone (D11) and current boundaries (D12); verify the point-location scenarios, including the 00:30 IST date edge and a point on a shared edge
+- [x] 7.1 Implement `GET /api/locate` (point_id or lat/lon/at) with active-plan rules in the farm's time zone (D11) and current boundaries (D12); verify the point-location scenarios, including the 00:30 IST date edge and a point on a shared edge
 
 ## 8. Docs and integration
 
