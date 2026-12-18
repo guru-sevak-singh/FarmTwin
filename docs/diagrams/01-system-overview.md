@@ -47,7 +47,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    C1["1. backend-tracking-core<br/><b>DONE, live</b>"] --> C2["2. backend-farm-planning<br/><b>built</b>"]
+    C1["1. backend-tracking-core<br/><b>DONE, live</b>"] --> C2["2. backend-farm-planning<br/><b>DONE, live</b>"]
     C2 --> C3["3. android-tracking-app<br/><i>planned</i>"]
     C3 --> C4["4. dashboard-3d<br/><i>planned</i>"]
 ```
