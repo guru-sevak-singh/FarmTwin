@@ -41,6 +41,8 @@ fun testCipher() = KeyGenerator.getInstance("AES").apply { init(256) }.generateK
 class TestEnv(
     val http: OkHttpClient = ApiClient.httpClient(debug = false),
     val db: FarmTwinDatabase = inMemoryDb(),
+    /** A real server instead of the MockWebServer (the live check only). */
+    val baseUrl: String? = null,
 ) : AutoCloseable {
     val dir: File = Files.createTempDirectory("farmtwin-test").toFile()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -49,7 +51,7 @@ class TestEnv(
     val settings = AppSettings(PreferenceDataStoreFactory.create(scope = scope) { File(dir, "settings.preferences_pb") })
     val tokenFile = File(dir, "tokens.preferences_pb")
     val tokens = TokenStore(PreferenceDataStoreFactory.create(scope = scope) { tokenFile }, testCipher())
-    val api = ApiClient(http) { server.url("/").toString().trimEnd('/') }
+    val api = ApiClient(http) { baseUrl ?: server.url("/").toString().trimEnd('/') }
     val checker = TokenChecker(api, tokens, settings, clock)
     val pointSync = PointSyncStep(db, api, tokens, settings, checker, clock)
     val walkStep = WalkFinishStep(db, api, tokens, settings)

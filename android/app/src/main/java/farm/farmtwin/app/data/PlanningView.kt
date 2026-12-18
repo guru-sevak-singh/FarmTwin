@@ -151,16 +151,31 @@ object PlanningView {
     }
 
     /** One plan with its sections: the cached plan (or the list entry, or the queued create). */
-    fun plan(id: String, planCache: CacheEntity?, listCache: CacheEntity?, rows: List<OutboxEntity>, walks: Map<String, WalkEntity>): Plan? {
+    fun plan(
+        id: String,
+        planCache: CacheEntity?,
+        listCache: CacheEntity?,
+        rows: List<OutboxEntity>,
+        walks: Map<String, WalkEntity>,
+        // for a copy not on the server yet: the source plan, whose sections it will get
+        sourceCache: CacheEntity? = null,
+    ): Plan? {
         val cachedPlan = parse(planCache) { plan(it) }
         val fetched = planCache?.fetchedAtMs ?: listCache?.fetchedAtMs
         val open = unreflected(rows, fetched)
         val base = cachedPlan ?: plans(listCache, rows).firstOrNull { it.id == id }?.copy(pending = emptyList())
             ?: return null
-        val withEdits = overlayPlans(listOf(base), open).first()
+        val copied = if (cachedPlan == null) copiedSections(id, sourceCache) else null
+        val withEdits = overlayPlans(listOf(if (copied != null) base.copy(sections = copied) else base), open).first()
         val sections = overlaySections(withEdits.sections, id, open, walks)
         return withEdits.copy(sections = sections, asOfMs = fetched)
     }
+
+    /** A copy gets each non-removed source section, under uuid5(copy, source section) (backend D6). */
+    private fun copiedSections(copyId: String, sourceCache: CacheEntity?): List<Section>? =
+        parse(sourceCache) { plan(it) }?.sections?.filter { !it.removed }?.map {
+            it.copy(id = Uuid5.copiedSection(copyId, it.id), planId = copyId, status = null, statusAt = null, sharePct = it.sharePct)
+        }
 
     private fun overlaySections(cached: List<Section>, planId: String, rows: List<OutboxEntity>, walks: Map<String, WalkEntity>): List<Section> {
         val known = cached.map { it.id }.toSet()

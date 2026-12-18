@@ -158,4 +158,129 @@
     <string name="walk_failed_reason">The server could not finish this walk: %1$s</string>
     <string name="walk_abandoned_text">Its points were kept as ordinary track points.</string>
     <string name="start_new_walk">Start a new walk</string>
+
+
+    <!-- Planning (spec phone-planning) -->
+    <string name="planning_title">Farm planning</string>
+    <string name="planning_card_text">Farm boundary, season plans, sections and their status. Edits wait on the phone until the server takes them.</string>
+    <string name="open_farm">Farm</string>
+    <string name="open_plans">Season plans</string>
+    <string name="open_queue">Waiting edits (%1$d)</string>
+    <string name="queue_problems">%1$d edits need you: refused or blocked</string>
+    <string name="as_of">As of %1$s</string>
+    <string name="never_read">Not read from the server yet</string>
+    <string name="refresh">Refresh</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="none_yet">None yet.</string>
+    <string name="pending_waiting">Waiting to sync</string>
+    <string name="pending_done">Sent; refreshing</string>
+    <string name="pending_blocked">Blocked: %1$s</string>
+    <string name="pending_refused">Refused: %1$s</string>
+
+    <!-- Queue -->
+    <string name="queue_title">Waiting edits</string>
+    <string name="queue_empty">Nothing waiting. Every edit has reached the server.</string>
+    <string name="discard">Discard</string>
+    <string name="discard_confirm">Discard this edit? %1$d edits will be discarded with it, because they depend on it.</string>
+    <string name="discard_confirm_one">Discard this edit? It will not be sent.</string>
+    <string name="kind_farm">Farm name and time zone</string>
+    <string name="kind_farm_boundary">Farm boundary</string>
+    <string name="kind_plan_create">New plan</string>
+    <string name="kind_plan_copy">Copy of a plan</string>
+    <string name="kind_plan_edit">Plan change</string>
+    <string name="kind_section_add">New section</string>
+    <string name="kind_section_edit">Section change</string>
+    <string name="kind_section_boundary">Section re-walk</string>
+    <string name="kind_section_remove">Section removal</string>
+    <string name="kind_event">Status event</string>
+    <string name="blocked_by_walk">its walk was %1$s</string>
+    <string name="blocked_by_edit">it needs an edit that was %1$s</string>
+    <string name="overlaps">Overlaps %1$s by %2$s m²</string>
+    <string name="outside_farm">Reaches %1$s m² outside the farm boundary</string>
+    <string name="walk_again">Walk it again</string>
+
+    <!-- Farm -->
+    <string name="farm_title">Farm</string>
+    <string name="farm_none">The farm has not been created yet.</string>
+    <string name="farm_name">Farm name</string>
+    <string name="farm_timezone">Time zone</string>
+    <string name="farm_boundary">Boundary</string>
+    <string name="farm_boundary_version">Version %1$d</string>
+    <string name="farm_no_boundary">No boundary yet. Walk the farm\'s outline, then choose the walk here.</string>
+    <string name="use_walk_as_boundary">Use a finished walk as the farm boundary</string>
+    <string name="no_usable_walks">No finished walk that is not used yet. Start one from Boundary walks.</string>
+    <string name="boundary_versions">Boundary versions</string>
+    <string name="walk_choice">Walk of %1$s · %2$s</string>
+
+    <!-- Plans -->
+    <string name="plans_title">Season plans</string>
+    <string name="new_plan">New plan</string>
+    <string name="show_archived">Show archived plans</string>
+    <string name="archived">Archived</string>
+    <string name="plan_name">Plan name</string>
+    <string name="plan_year">Agricultural year (YYYY-YY)</string>
+    <string name="plan_season">Season</string>
+    <string name="plan_start">Start date</string>
+    <string name="plan_end">End date</string>
+    <string name="pick_date">Pick</string>
+    <string name="clear">Clear</string>
+    <string name="plan_problem_year">The agricultural year must look like 2026-27.</string>
+    <string name="plan_problem_name">A plan needs a name.</string>
+    <string name="plan_problem_dates">The end date must be on or after the start date.</string>
+    <string name="plan_problem_season">Choose a season.</string>
+    <string name="season_rabi">Rabi</string>
+    <string name="season_kharif">Kharif</string>
+    <string name="season_zaid">Zaid</string>
+    <string name="season_other">Other</string>
+    <string name="plan_dates">%1$s to %2$s</string>
+    <string name="plan_copied_from">Copied from another plan</string>
+    <string name="plan_farm_area">Farm: %1$s acres</string>
+    <string name="edit_plan">Edit plan</string>
+    <string name="copy_plan">Copy plan</string>
+    <string name="archive_plan">Archive</string>
+    <string name="unarchive_plan">Unarchive</string>
+    <string name="sections_title">Sections</string>
+    <string name="add_section">Add a section from a walk</string>
+
+    <!-- Sections -->
+    <string name="section_title">Section</string>
+    <string name="section_unnamed">Unnamed section</string>
+    <string name="section_name">Section name (optional)</string>
+    <string name="section_crop">Crop</string>
+    <string name="section_purpose">Purpose</string>
+    <string name="section_line">%1$s · %2$s acres · %3$s %% of the farm</string>
+    <string name="section_line_no_area">%1$s · area after sync</string>
+    <string name="section_status">Status: %1$s</string>
+    <string name="section_no_status">No status yet</string>
+    <string name="section_removed">Removed</string>
+    <string name="crop_needed">Enter the crop.</string>
+    <string name="purpose_cash_crop">Cash crop</string>
+    <string name="purpose_animal_fodder">Animal fodder</string>
+    <string name="purpose_household_vegetables">Household vegetables</string>
+    <string name="purpose_other">Other</string>
+    <string name="edit_section">Edit section</string>
+    <string name="rewalk_section">Re-walk the section</string>
+    <string name="remove_section">Remove section</string>
+    <string name="remove_section_confirm">Remove this section from the plan? Its history is kept on the server.</string>
+    <string name="status_history">Status history</string>
+    <string name="record_status">Record status</string>
+    <string name="status_planned">Planned</string>
+    <string name="status_land_preparation">Land preparation</string>
+    <string name="status_sown">Sown</string>
+    <string name="status_growing">Growing</string>
+    <string name="status_harvesting">Harvesting</string>
+    <string name="status_harvested">Harvested</string>
+    <string name="status_fallow">Fallow</string>
+    <string name="happened_now">Now</string>
+    <string name="happened_earlier">Earlier: %1$s</string>
+    <string name="pick_time">Pick date and time</string>
+    <string name="note">Note (optional)</string>
+    <string name="future_not_allowed">The time can\'t be in the future.</string>
+    <string name="retract">Retract</string>
+    <string name="retracted">retracted</string>
+    <string name="retract_event_line">Retracted an earlier event</string>
+    <string name="event_line">%1$s · %2$s</string>
+    <string name="times_in_zone">Times are in the farm\'s time zone, %1$s.</string>
 </resources>

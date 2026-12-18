@@ -19,13 +19,13 @@ Start only after `android-tracking-app` is built and archived (see proposal.md).
 - [x] 3.1 Add the `outbox` and `cache` tables (migration) and the send rules from design D3 (order, `needs` and `creates`, waiting for walks, BLOCKED propagation, discard with dependents), and verify with unit tests for the plan → section → event order, the section-waits-for-walk case and the refused-section-blocks-event case
 - [x] 3.2 Implement outcome handling for queued edits (200/201 done, retries, 401, other 4xx refused with error details) and verify with MockWebServer, including section_overlap details and id_conflict
 - [x] 3.3 Implement the cache refresh step and the offline view with unfinished edits laid over it (design D4), and verify by unit test that a cached plan shows its "as of" time plus waiting edits
-- [ ] 3.4 Hide the planning screens without an admin token and build the Queue screen (waiting, blocked, refused, discard), and verify both spec scenarios by unit test
+- [x] 3.4 Hide the planning screens without an admin token and build the Queue screen (waiting, blocked, refused, discard), and verify both spec scenarios by unit test
 
 ## 4. Planning screens (spec phone-planning)
 
 - [ ] 4.1 Build the Farm screens (name, set the boundary from a finished walk, boundary versions) and verify against MockWebServer and on the phone
-- [ ] 4.2 Build the Plans and Plan screens (create with `YYYY-YY` and calendar dates, copy with computed section IDs, edit, archive, show archived) and verify the date and copy-ID rules by unit test
-- [ ] 4.3 Build the Section screens (add from a walk with crop and purpose, edit, re-walk, remove, status history, record an event with backdating in the farm's time zone, retract) and verify the Asia/Kolkata backdating scenario and the no-future rule by unit test
+- [x] 4.2 Build the Plans and Plan screens (create with `YYYY-YY` and calendar dates, copy with computed section IDs, edit, archive, show archived) and verify the date and copy-ID rules by unit test
+- [x] 4.3 Build the Section screens (add from a walk with crop and purpose, edit, re-walk, remove, status history, record an event with backdating in the farm's time zone, retract) and verify the Asia/Kolkata backdating scenario and the no-future rule by unit test
 
 ## 5. Integration checks
 

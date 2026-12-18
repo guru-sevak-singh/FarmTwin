@@ -100,6 +100,9 @@ fun HomeScreen(
     openSyncDetails: () -> Unit,
     openWalk: (String) -> Unit,
     openWalks: () -> Unit,
+    openFarm: () -> Unit,
+    openPlans: () -> Unit,
+    openQueue: () -> Unit,
 ) {
     val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory(container))
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -149,6 +152,7 @@ fun HomeScreen(
         }
 
         WalksCard(container, openWalk, openWalks, openSetup)
+        PlanningCard(container, openFarm, openPlans, openQueue)
 
         SectionCard {
             Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.titleMedium)
