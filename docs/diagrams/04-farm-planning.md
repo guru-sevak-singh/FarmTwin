@@ -4,7 +4,7 @@
 the server *what the land is*: the farm outline, how it's split into sections each
 season, what grows in each, and what stage it's at.
 
-Specs: `openspec/changes/backend-farm-planning/specs/` (boundary-walk, farm-boundary,
+Specs: `openspec/specs/` (boundary-walk, farm-boundary,
 season-planning, field-sections, section-status, area-units, point-location, and
 changes to gps-ingestion and gps-quality). Code: `backend/src/farmtwin/services/`
 (walks, farm, plans, sections, status, locate, areas).
