@@ -15,6 +15,7 @@ Status: the backend tracking core is built and deployed (https://farmtwin.onrend
 3. **Free and open-source only.** No Google Maps and no paid map or graphics APIs or SDKs. Use OSS alternatives, such as OpenStreetMap-based tiles or data, three.js, and PostGIS.
 4. **Offline-first phone.** The phone stores every GPS point locally before any upload, and syncs when the server is reachable. Expect the server to be unreachable for long periods: the Render free tier sleeps when idle and has a slow cold start. Uploads must be idempotent, so a retry never duplicates or loses points.
 5. **The user is on Windows.** Explain anything you install or change: what it is, why it's needed, and where it went. Give shell commands in PowerShell.
+6. **Diagrams first.** `docs/diagrams/` holds Mermaid flow diagrams of the whole system, which the user uses to explain FarmTwin before any document. Every code change that alters behaviour updates the matching diagram in the same PR, and an OpenSpec change is not archived until its diagrams match what was built (remove the **PLANNED** banner then). A new OpenSpec change gets its diagrams, marked **PLANNED**, when its proposal is written. Mermaid must render on GitHub: check it in the PR.
 
 ## Stack
 
@@ -27,6 +28,7 @@ Status: the backend tracking core is built and deployed (https://farmtwin.onrend
 | Dashboard | React + three.js | `dashboard/` |
 | Firmware | ESP32 (not part of Phase 1) | `firmware/` |
 | Specs | OpenSpec | `openspec/` |
+| Diagrams | Mermaid in Markdown | `docs/diagrams/` |
 
 ## Tooling
 

@@ -39,6 +39,7 @@
 
 - [ ] 8.1 Update `backend/README.md` (API summary, new admin settings, the two tokens the phone needs, walking guidance for accurate areas and the 0.5 m tolerance); verify that the documented commands run as written
 - [ ] 8.2 End-to-end check on the test branch: walk the farm, create a plan, add 3 neighbouring sections from synthetic walks whose shared edges differ by under 0.5 m, copy the plan, add status events, and locate points. Verify that the copied sections have no status, and that the areas add up to within 0.5% of the farm area minus paths
+- [ ] 8.3 Update `docs/diagrams/04-farm-planning.md` (and 01-system-overview, 03-tracking-core where `walk_id` and the walk speed limit changed them) to match what was built, remove the PLANNED banner, and check every diagram renders on GitHub in the PR
 
 ## Workflow follow-up
 
