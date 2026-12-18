@@ -67,8 +67,12 @@ jobs:
       - name: Formatting (ruff format --check)
         run: uv run --frozen ruff format --check .
 
-      - name: Tests (everything except the slow offline-sync test)
+      - name: Tests (everything except the slow tests)
         run: uv run --frozen pytest -m "not slow" -rs
+
+      # Slow over the network to Neon, but quick against this local database.
+      - name: Section geometry property tests (Hypothesis, 100 examples each)
+        run: uv run --frozen pytest tests/test_section_geometry_property.py -rs
 
   openspec:
     name: "OpenSpec: validate"
