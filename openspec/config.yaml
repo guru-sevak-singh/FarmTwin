@@ -7,6 +7,18 @@ context: |
   DB = PostgreSQL + PostGIS on Neon; backend hosted on Render free tier (sleeps when idle); dashboard = React + three.js.
   The phone is offline-first: every GPS point is stored locally and synced when the server is reachable.
   Developer works on Windows.
+  Mermaid flow diagrams in docs/diagrams/ are the first explanation of the system and must match what is built.
+
+rules:
+  proposal:
+    - Name the docs/diagrams/ file(s) this change adds or updates; new diagrams start with a PLANNED banner.
+  tasks:
+    - End with a task to update docs/diagrams/ to match the implementation, remove the PLANNED banner, and check the Mermaid renders on GitHub.
+
+operations:
+  archive:
+    guidance:
+      - Before archiving, confirm docs/diagrams/ matches what was built and has no PLANNED banner for this change.
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
