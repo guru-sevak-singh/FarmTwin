@@ -178,3 +178,52 @@ def test_raw_values_round_trip_exactly(client, device, engine):
     assert row.speed_mps == p["speed_mps"] and row.bearing_deg == p["bearing_deg"]
     assert row.provider == "fused" and row.raw == p
     assert row.recorded_at == datetime(2026, 12, 1, 4, 30, 0, 123000, tzinfo=UTC)
+
+
+# --- walk_id (change backend-farm-planning, task 2.1) -------------------------------
+
+
+def test_walk_points_stored_with_walk_id(client, device, engine):
+    _, h = device
+    walk = str(uuid.uuid4())
+    pts = [pt(i * 5, lat=30.7333 + i * 1e-5, walk_id=walk) for i in range(120)]
+    assert len(post(client, h, pts).json()["accepted"]) == 120
+    with engine.connect() as c:
+        stored = (
+            c.execute(
+                text("SELECT DISTINCT walk_id FROM gps_point WHERE id = ANY(:i)"),
+                {"i": [uuid.UUID(p["id"]) for p in pts]},
+            )
+            .scalars()
+            .all()
+        )
+    assert stored == [uuid.UUID(walk)]
+
+
+def test_points_without_walk_id_unchanged(client, device, engine):
+    _, h = device
+    p = pt()
+    assert post(client, h, [p]).json()["accepted"] == [p["id"]]
+    with engine.connect() as c:
+        row = c.execute(
+            text("SELECT walk_id, raw FROM gps_point WHERE id = :i"), {"i": uuid.UUID(p["id"])}
+        ).one()
+    assert row.walk_id is None and row.raw == p and "walk_id" not in row.raw
+
+
+@pytest.mark.parametrize("bad", ["abc", 12, {"id": "x"}])
+def test_bad_walk_id_rejected_per_point(client, device, bad):
+    _, h = device
+    good = [pt(i) for i in range(9)]
+    wrong = pt(walk_id=bad)
+    body = post(client, h, [*good, wrong]).json()
+    assert len(body["accepted"]) == 9
+    assert body["rejected"] == [{"id": wrong["id"], "reason": "walk_id_invalid"}]
+
+
+def test_same_id_different_walk_is_conflict(client, device):
+    _, h = device
+    p = pt(walk_id=str(uuid.uuid4()))
+    post(client, h, [p])
+    body = post(client, h, [{**p, "walk_id": str(uuid.uuid4())}]).json()
+    assert body["conflicts"] == [p["id"]]

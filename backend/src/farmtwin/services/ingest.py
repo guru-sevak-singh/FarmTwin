@@ -32,6 +32,7 @@ _VALUE_FIELDS = (
     "bearing_deg",
     "battery_pct",
     "provider",
+    "walk_id",
 )
 
 
@@ -141,14 +142,14 @@ def upload(conn: Connection, device_id: uuid.UUID, items: list[Any]) -> UploadRe
     if inserted:
         new_rows = conn.execute(
             text(
-                "SELECT id, recorded_at, received_at, lat, lon, accuracy_m "
+                "SELECT id, recorded_at, received_at, lat, lon, accuracy_m, walk_id "
                 "FROM gps_point WHERE id = ANY(:ids) ORDER BY recorded_at, id"
             ),
             {"ids": list(inserted)},
         ).all()
         settings = quality.load_settings(conn)
         new_flags, result.flag_changes = quality.update_after_insert(
-            conn, device_id, quality.as_qpoints(new_rows), settings.quality
+            conn, device_id, quality.as_qpoints(new_rows), settings
         )
         result.new_points = _live_points(conn, list(inserted), new_flags, settings)
     return result

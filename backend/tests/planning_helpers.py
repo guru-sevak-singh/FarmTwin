@@ -7,8 +7,10 @@ the farm is a single row shared by the whole test session.
 """
 
 import itertools
+import math
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
 from pyproj import Transformer
 from sqlalchemy import Connection, text
@@ -61,3 +63,56 @@ def insert_walk(conn: Connection, device_id: uuid.UUID, site: Site, ring: Ring) 
         {"id": wid, "d": device_id, "n": len(ring), "wkt": site.wkt(ring)},
     )
     return wid
+
+
+# --- walks as uploaded GPS points --------------------------------------------------
+
+WALK_T0 = datetime(2026, 12, 5, 4, 0, tzinfo=UTC)
+
+
+def walk_points(
+    site: Site,
+    ring: Ring,
+    walk_id: uuid.UUID | str,
+    *,
+    spacing_m: float = 2.5,
+    dt_s: float = 2.0,
+    t0: datetime = WALK_T0,
+    spikes: dict[int, tuple[float, float]] | None = None,
+) -> list[dict]:
+    """Point payloads walking around `ring` (closed back to its start) every
+    `spacing_m` metres, `dt_s` seconds apart, accuracy 3 m. `spikes` moves point i by
+    (dx, dy) metres."""
+    xy: list[tuple[float, float]] = []
+    closed = [*ring, ring[0]]
+    for (x0, y0), (x1, y1) in itertools.pairwise(closed):
+        n = max(1, round(math.hypot(x1 - x0, y1 - y0) / spacing_m))
+        xy.extend((x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n))
+    for i, (dx, dy) in (spikes or {}).items():
+        xy[i] = (xy[i][0] + dx, xy[i][1] + dy)
+    out = []
+    for i, (x, y) in enumerate(xy):
+        lon, lat = site.lonlat(x, y)
+        out.append(
+            {
+                "id": str(uuid.uuid4()),
+                "recorded_at": (t0 + timedelta(seconds=i * dt_s)).isoformat(),
+                "lat": lat,
+                "lon": lon,
+                "accuracy_m": 3.0,
+                "walk_id": str(walk_id),
+            }
+        )
+    return out
+
+
+def upload(client, headers: dict, points: list[dict]) -> None:
+    for i in range(0, len(points), 500):
+        r = client.post("/api/device/points", json={"points": points[i : i + 500]}, headers=headers)
+        assert r.status_code == 200 and not r.json()["rejected"], r.text
+
+
+def finish(client, headers: dict, walk_id, point_count: int):
+    return client.post(
+        f"/api/device/walks/{walk_id}/finish", json={"point_count": point_count}, headers=headers
+    )

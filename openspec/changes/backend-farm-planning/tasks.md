@@ -7,9 +7,9 @@
 
 ## 2. Walks
 
-- [ ] 2.1 Accept and store the optional `walk_id` on point upload, with rejection reason `walk_id_invalid` (gps-ingestion delta); verify ingestion tests, including that old payloads are unaffected
-- [ ] 2.2 Apply the walk speed limit through the quality speed-limit callback (D9, gps-quality delta), and recompute walk-point flags when it changes; verify the walk-spike scenario and that the order-independence property test still passes
-- [ ] 2.3 Implement `POST /api/device/walks/{id}/finish` with the device token only (point-count check, clean-point ring, de-jitter, strict validity, self-intersection location, idempotent result) per D3; verify every boundary-walk scenario, including a 100 m square within ±5% with spikes present
+- [x] 2.1 Accept and store the optional `walk_id` on point upload, with rejection reason `walk_id_invalid` (gps-ingestion delta); verify ingestion tests, including that old payloads are unaffected
+- [x] 2.2 Apply the walk speed limit through the quality speed-limit callback (D9, gps-quality delta), and recompute walk-point flags when it changes; verify the walk-spike scenario and that the order-independence property test still passes
+- [x] 2.3 Implement `POST /api/device/walks/{id}/finish` with the device token only (point-count check, clean-point ring, de-jitter, strict validity, self-intersection location, idempotent result) per D3; verify every boundary-walk scenario, including a 100 m square within ±5% with spikes present
 
 ## 3. Areas and units
 
