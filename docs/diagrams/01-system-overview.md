@@ -25,9 +25,10 @@ flowchart TB
         Admin["farmtwin-admin<br/>command-line tool<br/>on your PC<br/><b>LIVE</b>"]
     end
 
-    Store -- "batches of points<br/>(device token, safe to retry)" --> API
-    API -- "history + live feed<br/>(admin token)" --> Dash
-    Admin -- "devices, machines,<br/>settings (direct DB)" --> DB
+    Store -- "batches of points, walk finishes<br/>(device token, safe to retry)" --> API
+    Store -- "planning edits, queued offline<br/>(admin token, safe to retry)" --> API
+    API -- "history, live feed, farm plans<br/>(admin token)" --> Dash
+    Admin -- "devices, machines,<br/>settings incl. tolerance and bigha<br/>(direct DB)" --> DB
 ```
 
 ## Why it's shaped like this
@@ -46,7 +47,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    C1["1. backend-tracking-core<br/><b>DONE, live</b>"] --> C2["2. backend-farm-planning<br/><i>approved, next</i>"]
+    C1["1. backend-tracking-core<br/><b>DONE, live</b>"] --> C2["2. backend-farm-planning<br/><b>built</b>"]
     C2 --> C3["3. android-tracking-app<br/><i>planned</i>"]
     C3 --> C4["4. dashboard-3d<br/><i>planned</i>"]
 ```

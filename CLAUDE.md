@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A farm tracking system. **Phase 1:** an Android phone acts as the "tractor". It records GPS points and sends them to a backend. A 3D web dashboard shows live movement, track history, and a field boundary that the user records by walking the field with the phone.
 
-Status: the backend tracking core is built and deployed (https://farmtwin.onrender.com); its specs are in `openspec/specs/`. Farm planning (`backend-farm-planning`) is drafted and awaiting review. The Android app and dashboard don't exist yet.
+Status: the backend tracking core is built and deployed (https://farmtwin.onrender.com); its specs are in `openspec/specs/`. Farm planning (`backend-farm-planning`) is built and awaiting review before it is archived. The Android app and dashboard don't exist yet.
 
 ## Project rules (non-negotiable)
 

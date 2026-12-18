@@ -37,7 +37,7 @@ always safe.
 
 ```mermaid
 flowchart TD
-    In["A point arrives"] --> V{"Valid?<br/>UUID, lat/lon in range,<br/>time has a UTC offset"}
+    In["A point arrives"] --> V{"Valid?<br/>UUID, lat/lon in range,<br/>time has a UTC offset,<br/>walk_id a UUID if present"}
     V -- no --> Rej["rejected<br/>(with reason)"]
     V -- yes --> New{"ID already stored?"}
     New -- no --> Acc["accepted<br/>stored exactly as sent"]
@@ -72,7 +72,7 @@ flowchart LR
     D["distance between two points<br/>(on the WGS84 ellipsoid)"] --> M["minus both points' accuracy<br/>(never below 0)"]
     M --> S["divide by time apart = implied speed"]
     S --> L{"over the limit?"}
-    L --> L1["limit = machine's max speed<br/>at the later point,<br/>else default 40 km/h"]
+    L --> L1["limit, chosen by the later point:<br/>walk speed limit (15 km/h) if it has a walk_id,<br/>else the machine's max speed at that time,<br/>else default 40 km/h"]
 ```
 
 A single spike, and a real move, side by side:
@@ -169,6 +169,7 @@ erDiagram
         float lon
         float accuracy_m
         jsonb raw "exactly as received"
+        uuid walk_id "boundary walk, optional"
         geography geog "PostGIS point"
     }
     point_quality {
@@ -185,7 +186,12 @@ erDiagram
         float default_speed_limit_kmh "40"
         int max_spike_run "5"
         float future_tolerance_s "300"
+        float walk_speed_limit_kmh "15"
+        float section_tolerance_m "0.5"
+        float bigha_m2 "not set"
     }
 ```
 
-`gps_point` has a trigger that refuses every UPDATE and DELETE.
+`gps_point` has a trigger that refuses every UPDATE and DELETE. Points recorded during
+a boundary walk carry a `walk_id`; the walk and the farm-planning tables are in
+[diagram 4](04-farm-planning.md#48-data-model).

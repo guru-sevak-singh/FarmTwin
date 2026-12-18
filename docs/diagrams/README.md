@@ -9,7 +9,7 @@ archived OpenSpec change (see "Keeping them current" below).
 | 1 | [System overview](01-system-overview.md) | The parts of FarmTwin and how data moves between them | Backend live, phone and dashboard planned |
 | 2 | [How we work](02-dev-workflow.md) | Idea → OpenSpec → branch → PR → CI → merge → deploy | In use |
 | 3 | [Tracking core](03-tracking-core.md) | GPS upload, quality flags, history, live feed, data model | **Built** (change 1, archived) |
-| 4 | [Farm planning](04-farm-planning.md) | Boundary walks, plans, sections, status log, point lookup | **Planned** (change 2, approved, not built) |
+| 4 | [Farm planning](04-farm-planning.md) | Boundary walks, plans, sections, status log, point lookup, data model | **Built** (change 2) |
 
 ## How to view them
 
