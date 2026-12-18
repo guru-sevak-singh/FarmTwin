@@ -126,11 +126,16 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     DT["Device token ftd_...<br/>one per phone,<br/>shown once, stored hashed"] --> DE["/api/device/*<br/>upload points"]
+    DT --> ME["GET /api/device/me<br/>check the token, get server time<br/><i>PLANNED: change 3</i>"]
     AT["Admin token fta_...<br/>one, only its hash is<br/>on the server"] --> AE["everything else:<br/>history, latest, devices,<br/>machines, live feed"]
     CLI["farmtwin-admin<br/>(your PC, DB connection)"] --> M["register / revoke devices,<br/>machines, assignments,<br/>settings, new admin token"]
     DT -. "refused" .-> AE
     AT -. "refused" .-> DE
 ```
+
+`GET /api/device/me` is **planned** in change `android-tracking-app`: it confirms a device
+token and returns the device's ID, name and the server time, and stores nothing. Any kind
+of device can use it, not only phones.
 
 ## 3.5 Data model
 
