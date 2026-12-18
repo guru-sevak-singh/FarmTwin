@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from farmtwin.api.deps import AdminDep, EngineDep
 from farmtwin.api.routes.planning_common import created_status
-from farmtwin.services import sections
+from farmtwin.services import sections, status
 
 router = APIRouter(prefix="/api", tags=["planning"], dependencies=[AdminDep])
 
@@ -77,3 +77,31 @@ def boundary_history(section_id: uuid.UUID, engine: EngineDep) -> dict:
 def remove_section(section_id: uuid.UUID, engine: EngineDep) -> dict:
     with engine.begin() as conn:
         return sections.remove(conn, section_id)
+
+
+# --- status log (spec section-status) -----------------------------------------------
+
+
+class EventBody(BaseModel):
+    id: uuid.UUID
+    status: Any = None
+    retracts: uuid.UUID | None = None
+    happened_at: Any = None
+    entered_at: Any = None
+    note: Any = None
+
+
+@router.post("/sections/{section_id}/events")
+def append_event(
+    section_id: uuid.UUID, body: EventBody, engine: EngineDep, response: Response
+) -> dict:
+    with engine.begin() as conn:
+        result, created = status.append(conn, section_id, body.model_dump())
+    created_status(response, created)
+    return result
+
+
+@router.get("/sections/{section_id}/events")
+def event_history(section_id: uuid.UUID, engine: EngineDep) -> dict:
+    with engine.connect() as conn:
+        return {"events": status.history(conn, section_id)}

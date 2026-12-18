@@ -29,7 +29,7 @@
 
 ## 6. Status log
 
-- [ ] 6.1 Implement status and retract events, current status (ties broken by entered_at, then id), future check, already_retracted, and the history endpoint; verify every section-status scenario, including late entry of an earlier event
+- [x] 6.1 Implement status and retract events, current status (ties broken by entered_at, then id), future check, already_retracted, and the history endpoint; verify every section-status scenario, including late entry of an earlier event
 
 ## 7. Point location
 
