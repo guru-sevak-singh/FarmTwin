@@ -13,6 +13,9 @@ import farm.farmtwin.app.net.ApiClient
 import farm.farmtwin.app.setup.TokenChecker
 import farm.farmtwin.app.sync.PointSyncStep
 import farm.farmtwin.app.sync.SyncEngine
+import farm.farmtwin.app.sync.WalkFinishStep
+import farm.farmtwin.app.sync.PlanningQueueStep
+import farm.farmtwin.app.sync.CacheRefreshStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,7 +52,10 @@ class TestEnv(
     val api = ApiClient(http) { server.url("/").toString().trimEnd('/') }
     val checker = TokenChecker(api, tokens, settings, clock)
     val pointSync = PointSyncStep(db, api, tokens, settings, checker, clock)
-    val engine = SyncEngine(listOf(pointSync), settings, clock)
+    val walkStep = WalkFinishStep(db, api, tokens, settings)
+    val queueStep = PlanningQueueStep(db, api, tokens, settings, clock)
+    val cacheStep = CacheRefreshStep(db, api, tokens, settings, clock) { queueStep.changedServer }
+    val engine = SyncEngine(listOf(pointSync, walkStep, queueStep, cacheStep), settings, clock)
     val dao = db.pointDao()
 
     override fun close() {

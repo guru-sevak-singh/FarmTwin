@@ -12,7 +12,7 @@ import farm.farmtwin.app.FarmTwinApp
 import java.util.concurrent.TimeUnit
 
 /**
- * Uploads waiting points whenever the phone has a network, also with the app closed and
+ * Uploads waiting points, finishes waiting walks and sends planning edits whenever the phone has a network, also with the app closed and
  * after a restart (spec phone-point-sync). It enqueues itself again while work is left.
  */
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -21,7 +21,9 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val outcome = c.syncEngine.runOnce()
         val s = c.settings.current()
         val blocked = outcome is RunOutcome.Finished && outcome.result == StepResult.BLOCKED
-        if (!blocked && c.db.pointDao().unsentCountNow() > 0) {
+        val workLeft = c.db.pointDao().unsentCountNow() > 0 || c.db.walkDao().waiting().isNotEmpty() ||
+            c.db.outboxDao().waitingCount() > 0
+        if (!blocked && workLeft) {
             val wait = (s.nextAttemptAtMs - c.clock.nowMs()).coerceAtLeast(0)
             enqueue(applicationContext, delayMs = maxOf(wait, MIN_REPEAT_MS), policy = ExistingWorkPolicy.APPEND_OR_REPLACE)
         }

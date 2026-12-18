@@ -4,9 +4,9 @@ Start only after `android-tracking-app` is built and archived (see proposal.md).
 
 ## 1. Boundary walks (spec phone-boundary-walk)
 
-- [ ] 1.1 Add the `walk` table with a Room migration (design D2, Migration Plan) and verify with a Robolectric migration test that existing points survive the update
-- [ ] 1.2 Implement start, finish and abandon (design D1: tag points, start recording if off and stop it again if the walk started it), and verify with unit tests that only points between start and finish carry the walk ID
-- [ ] 1.3 Add the walk-finish sync step (only when no walk point is unsent, `point_count` = points not rejected, retry on walk_incomplete and network errors, REFUSED on 422, FAILED on other 4xx) and verify each case with MockWebServer, including the 299-of-300 scenario
+- [x] 1.1 Add the `walk` table with a Room migration (design D2, Migration Plan) and verify with a Robolectric migration test that existing points survive the update
+- [x] 1.2 Implement start, finish and abandon (design D1: tag points, start recording if off and stop it again if the walk started it), and verify with unit tests that only points between start and finish carry the walk ID
+- [x] 1.3 Add the walk-finish sync step (only when no walk point is unsent, `point_count` = points not rejected, retry on walk_incomplete and network errors, REFUSED on 422, FAILED on other 4xx) and verify each case with MockWebServer, including the 299-of-300 scenario
 - [ ] 1.4 Build the Walk screen (path, point count, accuracy, distance to start, bund reminder) and the Walks list with states, areas and use, and verify on the phone by walking a small loop
 
 ## 2. Map (design D5)
@@ -16,9 +16,9 @@ Start only after `android-tracking-app` is built and archived (see proposal.md).
 
 ## 3. Planning queue (spec phone-planning)
 
-- [ ] 3.1 Add the `outbox` and `cache` tables (migration) and the send rules from design D3 (order, `needs` and `creates`, waiting for walks, BLOCKED propagation, discard with dependents), and verify with unit tests for the plan → section → event order, the section-waits-for-walk case and the refused-section-blocks-event case
-- [ ] 3.2 Implement outcome handling for queued edits (200/201 done, retries, 401, other 4xx refused with error details) and verify with MockWebServer, including section_overlap details and id_conflict
-- [ ] 3.3 Implement the cache refresh step and the offline view with unfinished edits laid over it (design D4), and verify by unit test that a cached plan shows its "as of" time plus waiting edits
+- [x] 3.1 Add the `outbox` and `cache` tables (migration) and the send rules from design D3 (order, `needs` and `creates`, waiting for walks, BLOCKED propagation, discard with dependents), and verify with unit tests for the plan → section → event order, the section-waits-for-walk case and the refused-section-blocks-event case
+- [x] 3.2 Implement outcome handling for queued edits (200/201 done, retries, 401, other 4xx refused with error details) and verify with MockWebServer, including section_overlap details and id_conflict
+- [x] 3.3 Implement the cache refresh step and the offline view with unfinished edits laid over it (design D4), and verify by unit test that a cached plan shows its "as of" time plus waiting edits
 - [ ] 3.4 Hide the planning screens without an admin token and build the Queue screen (waiting, blocked, refused, discard), and verify both spec scenarios by unit test
 
 ## 4. Planning screens (spec phone-planning)

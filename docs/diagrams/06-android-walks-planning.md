@@ -1,6 +1,7 @@
 # 6. Android app: walks and planning (change `android-walks-planning`)
 
-> **PLANNED.** Nothing here is built yet. This shows the design in
+> **PLANNED, partly built.** Walks, the map and the walk screens (6.2, tasks 1–2) are
+> built; the planning queue and planning screens (6.3) are not yet. This shows the design in
 > `openspec/changes/android-walks-planning/`. It builds on
 > [5. Android app: tracking and sync](05-android-app.md). When the change is archived,
 > this banner goes and the diagrams are checked against the code.
@@ -54,7 +55,7 @@ stateDiagram-v2
     Waiting --> Waiting: walk points still UNSENT,<br/>or 409 walk_incomplete,<br/>or no network
     Waiting --> Finished: all points sent, then finish<br/>with point_count = points not rejected
     Waiting --> Refused: 422 walk_too_small<br/>or walk_self_intersecting
-    Waiting --> Failed: other 4xx<br/>(e.g. walk_count_mismatch)
+    Waiting --> Failed: other 4xx<br/>(e.g. walk_count_mismatch),<br/>or every walk point rejected
     Finished --> [*]: use as farm boundary,<br/>new section or section re-walk
     Refused --> [*]: walk again
     Failed --> [*]: walk again

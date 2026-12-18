@@ -32,7 +32,12 @@ data class Fix(
 }
 
 object PointMapper {
-    fun toPoint(fix: Fix, batteryPct: Int?, id: String = UUID.randomUUID().toString()): PointEntity =
+    fun toPoint(
+        fix: Fix,
+        batteryPct: Int?,
+        walkId: String? = null,
+        id: String = UUID.randomUUID().toString(),
+    ): PointEntity =
         PointEntity(
             id = id,
             recordedAtMs = fix.timeMs,
@@ -45,7 +50,7 @@ object PointMapper {
             bearingDeg = fix.bearingDeg?.let(::exactDecimal)?.let(::normaliseBearing),
             batteryPct = batteryPct?.takeIf { it in 0..100 },
             provider = PointEntity.PROVIDER_GPS,
-            walkId = null,
+            walkId = walkId,
             elapsedRealtimeNs = fix.elapsedRealtimeNs,
         )
 

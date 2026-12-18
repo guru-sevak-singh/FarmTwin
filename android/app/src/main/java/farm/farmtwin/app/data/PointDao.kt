@@ -37,8 +37,14 @@ interface PointDao {
     @Query("UPDATE point SET state = 'CONFLICT', reason = :reason WHERE id IN (:ids) AND state = 'UNSENT'")
     suspend fun markConflict(ids: List<String>, reason: String): Int
 
-    /** Local retention: only points the server confirmed, recorded before [cutoffMs]. */
-    @Query("DELETE FROM point WHERE state = 'SYNCED' AND recorded_at_ms < :cutoffMs")
+    /**
+     * Local retention: only points the server confirmed, recorded before [cutoffMs], and not
+     * points of a walk still to be finished on the server (design D1).
+     */
+    @Query(
+        """DELETE FROM point WHERE state = 'SYNCED' AND recorded_at_ms < :cutoffMs
+           AND (walk_id IS NULL OR walk_id NOT IN (SELECT id FROM walk WHERE state IN ('ACTIVE', 'WAITING')))""",
+    )
     suspend fun deleteSyncedRecordedBefore(cutoffMs: Long): Int
 
     @Query("SELECT COUNT(*) FROM point WHERE state = 'UNSENT'")

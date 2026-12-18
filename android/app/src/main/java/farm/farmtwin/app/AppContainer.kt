@@ -13,7 +13,13 @@ import farm.farmtwin.app.recording.LiveRecordingStatus
 import farm.farmtwin.app.recording.RecordingController
 import farm.farmtwin.app.setup.TokenChecker
 import farm.farmtwin.app.sync.PointSyncStep
+import farm.farmtwin.app.recording.WalkManager
 import farm.farmtwin.app.sync.SyncEngine
+import farm.farmtwin.app.sync.SyncWorker
+import farm.farmtwin.app.sync.WalkFinishStep
+import farm.farmtwin.app.sync.PlanningQueueStep
+import farm.farmtwin.app.sync.CacheRefreshStep
+import farm.farmtwin.app.data.Planner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
@@ -32,10 +38,24 @@ class AppContainer(context: Context) {
     val tokens by lazy { TokenStore(app.tokenStore, KeystoreTokenCipher()) }
     val api by lazy { ApiClient(ApiClient.httpClient(BuildConfig.DEBUG)) { settings.current().serverUrl } }
     val tokenChecker by lazy { TokenChecker(api, tokens, settings, clock) }
+    val planningQueue by lazy { PlanningQueueStep(db, api, tokens, settings, clock) }
+    val cacheRefresh by lazy { CacheRefreshStep(db, api, tokens, settings, clock) { planningQueue.changedServer } }
     val syncEngine by lazy {
-        // Ordered steps (design D5): the next change appends walk finishes and the planning queue.
-        SyncEngine(listOf(PointSyncStep(db, api, tokens, settings, tokenChecker, clock)), settings, clock)
+        // Ordered steps (design D5): points first, then walk finishes, the planning queue and
+        // the cache refresh (android-walks-planning D2-D4).
+        SyncEngine(
+            listOf(
+                PointSyncStep(db, api, tokens, settings, tokenChecker, clock),
+                WalkFinishStep(db, api, tokens, settings),
+                planningQueue,
+                cacheRefresh,
+            ),
+            settings,
+            clock,
+        )
     }
+    val planner by lazy { Planner(db, clock, requestSync = { SyncWorker.enqueue(app) }) }
     val recording = RecordingController(app, settings)
+    val walks = WalkManager(db, settings, recording, clock) { SyncWorker.enqueue(app) }
     val live = LiveRecordingStatus()
 }

@@ -130,13 +130,15 @@ class RecordingService : LifecycleService() {
     /** On the GPS thread: every fix is stored, none dropped or smoothed (spec phone-gps-recording). */
     private fun record(location: Location) {
         if (location.provider != LocationManager.GPS_PROVIDER) return
-        val point = PointMapper.toPoint(
-            fix = farm.farmtwin.app.data.Fix.fromLocation(location),
-            batteryPct = batteryPct(),
-        )
+        val fix = farm.farmtwin.app.data.Fix.fromLocation(location)
+        val battery = batteryPct()
         try {
-            container.db.pointDao().insert(point) // committed in its own transaction
-            container.live.fix(SystemClock.elapsedRealtime(), point.accuracyM)
+            var accuracy: Double? = null
+            // committed in its own transaction, tagged with the active boundary walk if any
+            container.walks.insertPoint { walkId ->
+                PointMapper.toPoint(fix = fix, batteryPct = battery, walkId = walkId).also { accuracy = it.accuracyM }
+            }
+            container.live.fix(SystemClock.elapsedRealtime(), accuracy)
         } catch (e: Exception) {
             Log.e(TAG, "Could not store a fix", e)
         }
