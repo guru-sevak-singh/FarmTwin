@@ -25,7 +25,7 @@
 
 - [x] 5.1 Implement adding, patching, re-walking and removing sections, with boundary history and id_conflict handling (D5); verify the add, edit, re-walk and remove scenarios of field-sections
 - [x] 5.2 Implement the width-tolerance checks in UTM (D1, D4): outside-farm and overlap regions accepted only when nowhere wider than `section_tolerance_m`, boundaries stored unchanged; verify a neighbour walked 0.3 m into a section is accepted, a shared bund walked 2–3 m apart is rejected with section_overlap and its area, a 200 m × 0.3 m strip is accepted while a short 2 m-deep overlap is rejected, and an outside-farm walk is rejected; verify raising the tolerance with the admin command changes the outcome without a code change
-- [ ] 5.3 Add Hypothesis geometry tests: random grids of neighbouring sections whose edges are offset by less than the tolerance are all accepted, random overlaps deeper than the tolerance are always rejected, and stored boundaries always equal their walk polygons; verify at least 100 examples pass
+- [x] 5.3 Add Hypothesis geometry tests: random grids of neighbouring sections whose edges are offset by less than the tolerance are all accepted, random overlaps deeper than the tolerance are always rejected, and stored boundaries always equal their walk polygons; verify at least 100 examples pass
 
 ## 6. Status log
 
@@ -39,7 +39,7 @@
 
 - [x] 8.1 Update `backend/README.md` (API summary, new admin settings, the two tokens the phone needs, walking guidance for accurate areas and the 0.5 m tolerance); verify that the documented commands run as written
 - [x] 8.2 End-to-end check on the test branch: walk the farm, create a plan, add 3 neighbouring sections from synthetic walks whose shared edges differ by under 0.5 m, copy the plan, add status events, and locate points. Verify that the copied sections have no status, and that the areas add up to within 0.5% of the farm area minus paths
-- [ ] 8.3 Update `docs/diagrams/04-farm-planning.md` (and 01-system-overview, 03-tracking-core where `walk_id` and the walk speed limit changed them) to match what was built, remove the PLANNED banner, and check every diagram renders on GitHub in the PR
+- [x] 8.3 Update `docs/diagrams/04-farm-planning.md` (and 01-system-overview, 03-tracking-core where `walk_id` and the walk speed limit changed them) to match what was built, remove the PLANNED banner, and check every diagram renders on GitHub in the PR
 
 ## Workflow follow-up
 

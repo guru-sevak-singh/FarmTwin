@@ -45,7 +45,7 @@ sequenceDiagram
     else all 300 arrived
         API->>API: build polygon from CLEAN points only
         API-->>P: polygon + area (m2, ha, acres, killa) + point counts
-        Note over API: walk saved; finishing again<br/>returns the same result
+        Note over API: walk saved, and finishing again<br/>returns the same result
     end
 ```
 
