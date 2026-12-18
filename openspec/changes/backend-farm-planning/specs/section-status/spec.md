@@ -7,7 +7,7 @@ Records what happens on each section over a season as an append-only, honest log
 ## ADDED Requirements
 
 ### Requirement: Append status events
-`POST /api/sections/{id}/events` (device or admin token) SHALL append an event with:
+`POST /api/sections/{id}/events` (admin token) SHALL append an event with:
 - `id` (client UUID)
 - `status`: planned, land_preparation, sown, growing, harvesting, harvested or fallow
 - `happened_at` (UTC with offset; may be backdated)

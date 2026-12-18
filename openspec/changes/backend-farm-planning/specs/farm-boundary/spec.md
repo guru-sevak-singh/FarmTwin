@@ -7,7 +7,7 @@ Keeps the farm and its outer boundary, recorded by walking it. Every version is 
 ## ADDED Requirements
 
 ### Requirement: One farm
-The system SHALL hold one farm with a name and a time zone (default `Asia/Kolkata`). `PUT /api/farm` (device or admin token) SHALL create or update it, and `GET /api/farm` (device or admin token) SHALL return it with its current boundary.
+The system SHALL hold one farm with a name and a time zone (default `Asia/Kolkata`). `PUT /api/farm` (admin token) SHALL create or update it, and `GET /api/farm` (admin token) SHALL return it with its current boundary.
 
 #### Scenario: Create the farm
 - **WHEN** `PUT /api/farm` is sent with name "Home farm"
