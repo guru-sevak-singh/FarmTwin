@@ -155,3 +155,83 @@ def test_dejitter():
     pts = [(76.0, 30.0), (76.000001, 30.0), (76.0001, 30.0), (76.0001, 30.0001), (76.0, 30.000001)]
     # 1e-6 deg of longitude is ~0.1 m: dropped; the last is 0.1 m from the first: dropped
     assert dejitter(pts) == [(76.0, 30.0), (76.0001, 30.0), (76.0001, 30.0001)]
+
+
+# --- closing overlap (change boundary-walk-closing-overlap) --------------------------
+
+# Around a 100 m square, but the walker comes back down the west side and steps about
+# 3 m past the start, across the first metres of the path.
+OVERSHOOT = [(0, 0.5), (100, 0), (100, 100), (0, 100), (0.5, -2.5)]
+
+
+def test_closing_overlap_trimmed(client, phone, engine):
+    _, h = phone
+    site = new_site()
+    w = uuid.uuid4()
+    pts = walk_points(site, OVERSHOOT, w)
+    upload(client, h, pts)
+    r = finish(client, h, w, len(pts))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["area"]["m2"] == pytest.approx(10_000, rel=0.01)
+    assert pyproj_area(body["polygon"]) == pytest.approx(body["area"]["m2"], rel=1e-6)
+    co = body["closing_overlap"]
+    assert co["points_dropped"] >= 2
+    assert 0 < co["start_m"] < 3 and 0 < co["end_m"] < 5
+    assert body["points"] == {"total": len(pts), "clean": len(pts), "flagged": 0}
+    with engine.connect() as c:
+        kept = c.execute(text("SELECT count(*) FROM gps_point WHERE walk_id = :w"), {"w": w})
+        assert kept.scalar_one() == len(pts)
+    again = finish(client, h, w, len(pts))
+    assert again.status_code == 200 and again.json() == body
+
+
+def test_no_crossing_reports_no_overlap(client, phone):
+    _, h = phone
+    w = uuid.uuid4()
+    pts = walk_points(new_site(), rect(0, 0, 50, 50), w)
+    upload(client, h, pts)
+    r = finish(client, h, w, len(pts))
+    assert r.status_code == 200, r.text
+    assert r.json()["closing_overlap"] is None
+
+
+def test_crossing_far_from_start_refused(client, phone):
+    _, h = phone
+    site = new_site()
+    w = uuid.uuid4()
+    # The way back crosses the first side about 28.6 m from the start.
+    pts = walk_points(site, [(0, 0), (100, 0), (100, 100), (0, 100), (30, -5)], w)
+    upload(client, h, pts)
+    r = finish(client, h, w, len(pts))
+    assert r.status_code == 422, r.text
+    body = r.json()
+    assert body["error"] == "walk_self_intersecting"
+    lon, lat = site.lonlat(30 * 100 / 105, 0)
+    _, _, off = GEOD.inv(lon, lat, body["location"]["lon"], body["location"]["lat"])
+    assert off < 5
+
+
+def test_overlap_and_middle_crossing_refused(client, phone):
+    _, h = phone
+    w = uuid.uuid4()
+    # Steps past the start, and also crosses itself at (50, 80) inside the field.
+    ring = [(0, 1), (100, 0), (100, 100), (50, 100), (50, 60), (70, 60), (70, 80), (20, 80),
+            (0, 100), (1, -2)]  # fmt: skip
+    pts = walk_points(new_site(), ring, w)
+    upload(client, h, pts)
+    r = finish(client, h, w, len(pts))
+    assert r.status_code == 422, r.text
+    assert r.json()["error"] == "walk_self_intersecting"
+
+
+def test_closing_candidates_window():
+    from farmtwin.services.walks import closing_candidates
+
+    site = new_site()
+    ring = [site.lonlat(x, y) for x, y in OVERSHOOT]
+    (trimmed, cut), *_ = closing_candidates(ring)
+    assert cut["points_dropped"] == 2  # the first and the last point
+    assert len(trimmed) == 4
+    far = [site.lonlat(x, y) for x, y in [(0, 0), (100, 0), (100, 100), (0, 100), (30, -5)]]
+    assert closing_candidates(far) == []
