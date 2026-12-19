@@ -1,5 +1,6 @@
-# Render Blueprint: FarmTwin backend (see backend/README.md, "Deploying to Render").
-# Only backend/ is built and run. Changes outside backend/ don't trigger a deploy.
+# Render Blueprint: the FarmTwin backend (see backend/README.md, "Deploying to Render") and
+# the web dashboard (see dashboard/README.md, "Putting it on the web"). Each service builds
+# only its own folder, and only changes in that folder redeploy it.
 # Render installs uv and the Python version in backend/.python-version itself.
 services:
   - type: web
@@ -23,3 +24,31 @@ services:
         sync: false
       - key: FARMTWIN_ADMIN_TOKEN_SHA256   # from `farmtwin-admin admin-token new`
         sync: false
+      - key: FARMTWIN_DASHBOARD_ORIGINS    # the dashboard's exact address, once it exists
+        sync: false
+
+  - type: web
+    name: farmtwin-dashboard
+    runtime: static            # free, and never sleeps
+    rootDir: dashboard
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL  # public; also change connect-src below if this changes
+        value: https://farmtwin.onrender.com
+    headers:
+      # Scripts only from the site itself; connections only to the backend and the map tiles.
+      - path: /*
+        name: Content-Security-Policy
+        value: >-
+          default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self';
+          img-src 'self' data: blob: https://tiles.openfreemap.org;
+          connect-src 'self' https://farmtwin.onrender.com wss://farmtwin.onrender.com https://tiles.openfreemap.org;
+          base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer

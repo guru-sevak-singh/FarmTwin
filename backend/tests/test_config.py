@@ -57,3 +57,21 @@ def test_blank_admin_hash_still_fails_in_production():
             DATABASE_URL="postgresql://u:p@h/db",
             FARMTWIN_ADMIN_TOKEN_SHA256="",
         )
+
+
+def test_dashboard_origins_default_to_none():
+    assert make().dashboard_origins == []
+    assert make(FARMTWIN_DASHBOARD_ORIGINS=" ").dashboard_origins == []
+
+
+def test_dashboard_origins_list():
+    s = make(FARMTWIN_DASHBOARD_ORIGINS="https://a.onrender.com, http://localhost:5173")
+    assert s.dashboard_origins == ["https://a.onrender.com", "http://localhost:5173"]
+
+
+@pytest.mark.parametrize(
+    "bad", ["*", "a.onrender.com", "https://a.com/", "https://a.com/x", "https://*.a.com", "null"]
+)
+def test_dashboard_origins_must_be_exact(bad):
+    with pytest.raises(ConfigError, match="FARMTWIN_DASHBOARD_ORIGINS"):
+        make(FARMTWIN_DASHBOARD_ORIGINS=f"https://ok.com,{bad}")

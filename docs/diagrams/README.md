@@ -12,6 +12,7 @@ archived OpenSpec change (see "Keeping them current" below).
 | 4 | [Farm planning](04-farm-planning.md) | Boundary walks, plans, sections, status log, point lookup, data model | **Built** (change 2, archived) |
 | 5 | [Android app: tracking and sync](05-android-app.md) | Recording on the phone, resuming after restarts, offline point sync, token checks | **Built** (change 3) |
 | 6 | [Android app: walks and planning](06-android-walks-planning.md) | Walks on the phone, the map, the planning queue | **BUILT, being tested** (change 4) |
+| 7 | [Web dashboard](07-dashboard.md) | Opening the page, live movement, past tracks, farm and sections in 3D, moving machine models | **BUILT, being tested** (change 5); 7.6 is change `dashboard-machine-models` |
 
 ## How to view them
 
