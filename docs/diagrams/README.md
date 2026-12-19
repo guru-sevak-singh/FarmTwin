@@ -11,7 +11,7 @@ archived OpenSpec change (see "Keeping them current" below).
 | 3 | [Tracking core](03-tracking-core.md) | GPS upload, quality flags, history, live feed, data model | **Built** (change 1, archived) |
 | 4 | [Farm planning](04-farm-planning.md) | Boundary walks, plans, sections, status log, point lookup, data model | **Built** (change 2, archived) |
 | 5 | [Android app: tracking and sync](05-android-app.md) | Recording on the phone, resuming after restarts, offline point sync, token checks | **Built** (change 3) |
-| 6 | [Android app: walks and planning](06-android-walks-planning.md) | Walks on the phone, the map, the planning queue | **PLANNED** (change 4) |
+| 6 | [Android app: walks and planning](06-android-walks-planning.md) | Walks on the phone, the map, the planning queue | **BUILT, being tested** (change 4) |
 
 ## How to view them
 

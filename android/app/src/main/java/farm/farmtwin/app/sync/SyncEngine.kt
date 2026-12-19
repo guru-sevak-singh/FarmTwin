@@ -27,9 +27,9 @@ sealed interface RunOutcome {
 }
 
 /**
- * Runs its steps in order, one run at a time (design D5). This change has one step, point
- * batches; the next change appends walk finishes and the planning queue after it. A failed
- * step stops the run and grows the stored back-off; a run that reaches the end resets it.
+ * Runs its steps in order, one run at a time (design D5). Steps: point batches, walk
+ * finishes, the planning queue, then the cache refresh. A step that can't reach the server
+ * stops the run and grows the stored back-off; a run that reaches the end resets it.
  */
 class SyncEngine(
     private val steps: List<SyncStep>,
@@ -51,6 +51,7 @@ class SyncEngine(
                 val wait = settings.current().nextAttemptAtMs - clock.nowMs()
                 if (wait > 0) return RunOutcome.BackingOff(wait)
             }
+            var blocked = false
             for (step in steps) {
                 when (val r = step.run()) {
                     StepResult.DONE -> continue
@@ -59,11 +60,13 @@ class SyncEngine(
                         settings.setBackoff(backoff, clock.nowMs() + backoff)
                         return RunOutcome.Finished(r)
                     }
-                    StepResult.BLOCKED -> return RunOutcome.Finished(r)
+                    // A blocked step (a token missing or rejected, uploads paused) holds only its
+                    // own work: planning edits use the admin token and still go when points can't.
+                    StepResult.BLOCKED -> blocked = true
                 }
             }
             settings.setBackoff(0, 0)
-            return RunOutcome.Finished(StepResult.DONE)
+            return RunOutcome.Finished(if (blocked) StepResult.BLOCKED else StepResult.DONE)
         } finally {
             mutex.unlock()
         }

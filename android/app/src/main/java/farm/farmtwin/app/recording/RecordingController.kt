@@ -15,7 +15,9 @@ enum class StartBlock { NO_DEVICE_TOKEN, NO_PRECISE_LOCATION, LOCATION_OFF }
  * Starts and stops recording, and keeps the "should be recording" flag that the boot
  * receiver, START_STICKY and the watchdog act on (design D3).
  */
-class RecordingController(private val context: Context, private val settings: AppSettings) {
+class RecordingController(private val context: Context, private val settings: AppSettings) : Recorder {
+
+    override suspend fun isOn(): Boolean = settings.current().shouldRecord || RecordingService.isRunning
 
     suspend fun startBlock(): StartBlock? {
         if (settings.current().deviceTokenStatus == TokenStatus.NONE) return StartBlock.NO_DEVICE_TOKEN
@@ -26,7 +28,7 @@ class RecordingController(private val context: Context, private val settings: Ap
     }
 
     /** From the app: the farmer pressed start. */
-    suspend fun start(): StartBlock? {
+    override suspend fun start(): StartBlock? {
         startBlock()?.let { return it }
         settings.setShouldRecord(true)
         launchService()
@@ -34,7 +36,7 @@ class RecordingController(private val context: Context, private val settings: Ap
     }
 
     /** The farmer pressed stop: no resume after a restart, and leftover points still go out. */
-    suspend fun stop() {
+    override suspend fun stop() {
         settings.setShouldRecord(false)
         context.stopService(Intent(context, RecordingService::class.java))
         SyncWorker.enqueue(context)

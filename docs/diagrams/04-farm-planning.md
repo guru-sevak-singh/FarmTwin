@@ -44,7 +44,7 @@ sequenceDiagram
         Note over P: phone keeps syncing, then retries
     else all 300 arrived
         API->>API: build polygon from CLEAN points only
-        API-->>P: polygon + area (m2, ha, acres, killa) + point counts
+        API-->>P: polygon + area (m2, ha, acres, killa) + point counts<br/>+ closing_overlap (what was cut where the walk closed, or null)
         Note over API: walk saved, and finishing again<br/>returns the same result
     end
 ```
@@ -55,6 +55,12 @@ fast machine. Flagged points are left out of the shape. Only points from the pho
 finishes the walk count, and a count that doesn't match exactly is refused
 (`walk_incomplete` if fewer arrived, `walk_count_mismatch` if more).
 
+**Closing overlap** (change `boundary-walk-closing-overlap`): most walkers step a little
+past their starting point when they close the loop, so the first and last metres of the
+path cross. If every crossing lies within the first and last 10 m of the path, the
+server cuts the ring at the crossing and reports what it cut in `closing_overlap` (null
+when nothing was cut). Any other crossing is still refused. Raw points are never changed.
+
 ```mermaid
 flowchart TD
     A["Walk W's points with NO quality flags,<br/>in time order"] --> B["Drop points within 0.5 m<br/>of the previous kept one<br/>(standing still adds zigzags)"]
@@ -62,7 +68,12 @@ flowchart TD
     C -- no --> E1["422 walk_too_small"]
     C -- yes --> D["Close the ring back to the first point"]
     D --> V{"Does the ring<br/>cross itself?"}
-    V -- yes --> E2["422 walk_self_intersecting<br/>+ where it crosses<br/>(never auto-repaired: walk again)"]
+    V -- yes --> CO{"Only where the first 10 m<br/>meet the last 10 m of path?<br/>(walker stepped past the start)"}
+    CO -- yes --> T["Cut the ring at that crossing,<br/>leave out the overshoot,<br/>report it in closing_overlap"]
+    T --> V2{"Does the trimmed ring<br/>still cross itself?"}
+    V2 -- yes --> E2
+    V2 -- no --> S
+    CO -- no --> E2["422 walk_self_intersecting<br/>+ where it crosses<br/>(any other crossing: walk again)"]
     V -- no --> S{"Area at least 10 m2?"}
     S -- no --> E1
     S -- yes --> OK["Walk polygon (counter-clockwise)<br/>+ area on the WGS84 ellipsoid<br/>saved once, never changed"]

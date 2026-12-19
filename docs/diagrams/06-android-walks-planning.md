@@ -1,6 +1,7 @@
 # 6. Android app: walks and planning (change `android-walks-planning`)
 
-> **PLANNED.** Nothing here is built yet. This shows the design in
+> **BUILT, being tested.** Everything here is built and checked against the backend on the
+> PC; the phone checks and the field test are still to do. This shows the design in
 > `openspec/changes/android-walks-planning/`. It builds on
 > [5. Android app: tracking and sync](05-android-app.md). When the change is archived,
 > this banner goes and the diagrams are checked against the code.
@@ -10,7 +11,7 @@ with no signal; every walk and every edit waits safely on the phone until the se
 takes it.
 
 Specs: `openspec/changes/android-walks-planning/specs/` (phone-boundary-walk,
-phone-planning). Code (planned): `android/`. No backend changes.
+phone-planning). Code: `android/`. No backend changes.
 
 ## 6.1 What this change adds to the phone
 
@@ -43,6 +44,10 @@ flowchart TB
     Sync --> Cache
 ```
 
+A step that is blocked (no device token, a rejected token, uploads paused) holds only its
+own work: the later steps still run, so planning edits, which use the admin token, go even
+when points can't. A step that can't reach the server stops the run and backs off.
+
 ## 6.2 Walking a boundary on the phone
 
 ```mermaid
@@ -54,7 +59,7 @@ stateDiagram-v2
     Waiting --> Waiting: walk points still UNSENT,<br/>or 409 walk_incomplete,<br/>or no network
     Waiting --> Finished: all points sent, then finish<br/>with point_count = points not rejected
     Waiting --> Refused: 422 walk_too_small<br/>or walk_self_intersecting
-    Waiting --> Failed: other 4xx<br/>(e.g. walk_count_mismatch)
+    Waiting --> Failed: other 4xx<br/>(e.g. walk_count_mismatch),<br/>or every walk point rejected
     Finished --> [*]: use as farm boundary,<br/>new section or section re-walk
     Refused --> [*]: walk again
     Failed --> [*]: walk again

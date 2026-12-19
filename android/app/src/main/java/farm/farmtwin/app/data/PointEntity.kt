@@ -26,7 +26,7 @@ data class PointEntity(
     @ColumnInfo(name = "bearing_deg") val bearingDeg: Double? = null,
     @ColumnInfo(name = "battery_pct") val batteryPct: Int? = null,
     val provider: String = PROVIDER_GPS,
-    // always null in this change; boundary walks come in android-walks-planning
+    // set while a boundary walk is active (android-walks-planning, design D1)
     @ColumnInfo(name = "walk_id") val walkId: String? = null,
     // kept on the phone only, to diagnose time problems; never sent
     @ColumnInfo(name = "elapsed_realtime_ns") val elapsedRealtimeNs: Long = 0,

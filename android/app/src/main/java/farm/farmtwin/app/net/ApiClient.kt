@@ -40,7 +40,13 @@ sealed interface ApiResult<out T> {
     data class Ok<T>(val value: T) : ApiResult<T>
 
     /** The server answered with an error status; `error`/`message` from its JSON, if any. */
-    data class HttpError(val code: Int, val error: String?, val message: String?) : ApiResult<Nothing>
+    data class HttpError(
+        val code: Int,
+        val error: String?,
+        val message: String?,
+        /** The whole error body as sent (with details such as a crossing location), if JSON. */
+        val body: String? = null,
+    ) : ApiResult<Nothing>
 
     /** No answer: no network, DNS failure, connection refused or a timeout. */
     data class NetworkError(val cause: IOException) : ApiResult<Nothing>
@@ -61,6 +67,27 @@ class ApiClient(
         call(deviceRequest("/api/device/points", deviceToken).post(body.toRequestBody(JSON)).build()) {
             json.decodeFromString(it)
         }
+
+    /** Finish a boundary walk (spec phone-boundary-walk); the result JSON is kept as sent. */
+    suspend fun finishWalk(deviceToken: String, walkId: String, pointCount: Int): ApiResult<String> =
+        call(
+            deviceRequest("/api/device/walks/$walkId/finish", deviceToken)
+                .post("""{"point_count":$pointCount}""".toRequestBody(JSON)).build(),
+        ) { text -> text.also { json.parseToJsonElement(it) } }
+
+    /**
+     * A queued planning edit (spec phone-planning), sent exactly as stored with the admin
+     * token. The answer is returned as text, checked to be JSON.
+     */
+    suspend fun adminSend(adminToken: String, method: String, path: String, body: String?): ApiResult<String> =
+        call(
+            adminRequest(path, adminToken)
+                .method(method, body?.toRequestBody(JSON) ?: if (method == "GET") null else "{}".toRequestBody(JSON))
+                .build(),
+        ) { text -> text.also { json.parseToJsonElement(it) } }
+
+    /** A planning read for the offline cache (design D4). */
+    suspend fun adminGet(adminToken: String, path: String): ApiResult<String> = adminSend(adminToken, "GET", path, null)
 
     /** Read-only admin check (spec phone-setup): only the status matters. */
     suspend fun units(adminToken: String): ApiResult<Unit> =
@@ -90,7 +117,7 @@ class ApiClient(
                         }
                     } else {
                         val err = runCatching { json.decodeFromString<ErrorBody>(text) }.getOrNull()
-                        ApiResult.HttpError(resp.code, err?.error, err?.message)
+                        ApiResult.HttpError(resp.code, err?.error, err?.message, text.takeIf { err != null })
                     }
                 }
             } catch (e: IOException) {

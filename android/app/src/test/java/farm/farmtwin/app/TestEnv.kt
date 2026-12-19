@@ -13,6 +13,9 @@ import farm.farmtwin.app.net.ApiClient
 import farm.farmtwin.app.setup.TokenChecker
 import farm.farmtwin.app.sync.PointSyncStep
 import farm.farmtwin.app.sync.SyncEngine
+import farm.farmtwin.app.sync.WalkFinishStep
+import farm.farmtwin.app.sync.PlanningQueueStep
+import farm.farmtwin.app.sync.CacheRefreshStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +41,8 @@ fun testCipher() = KeyGenerator.getInstance("AES").apply { init(256) }.generateK
 class TestEnv(
     val http: OkHttpClient = ApiClient.httpClient(debug = false),
     val db: FarmTwinDatabase = inMemoryDb(),
+    /** A real server instead of the MockWebServer (the live check only). */
+    val baseUrl: String? = null,
 ) : AutoCloseable {
     val dir: File = Files.createTempDirectory("farmtwin-test").toFile()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -46,10 +51,13 @@ class TestEnv(
     val settings = AppSettings(PreferenceDataStoreFactory.create(scope = scope) { File(dir, "settings.preferences_pb") })
     val tokenFile = File(dir, "tokens.preferences_pb")
     val tokens = TokenStore(PreferenceDataStoreFactory.create(scope = scope) { tokenFile }, testCipher())
-    val api = ApiClient(http) { server.url("/").toString().trimEnd('/') }
+    val api = ApiClient(http) { baseUrl ?: server.url("/").toString().trimEnd('/') }
     val checker = TokenChecker(api, tokens, settings, clock)
     val pointSync = PointSyncStep(db, api, tokens, settings, checker, clock)
-    val engine = SyncEngine(listOf(pointSync), settings, clock)
+    val walkStep = WalkFinishStep(db, api, tokens, settings)
+    val queueStep = PlanningQueueStep(db, api, tokens, settings, clock)
+    val cacheStep = CacheRefreshStep(db, api, tokens, settings, clock) { queueStep.changedServer }
+    val engine = SyncEngine(listOf(pointSync, walkStep, queueStep, cacheStep), settings, clock)
     val dao = db.pointDao()
 
     override fun close() {
