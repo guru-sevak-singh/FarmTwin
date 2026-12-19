@@ -133,6 +133,11 @@ class PlanningViewTest {
         val usable = PlanningAccess.usableWalks(env.db.walkDao().allNow())
         assertEquals(listOf("w1"), usable.map { it.id })
         planner.setFarmBoundary("w1")
-        assertTrue(PlanningAccess.usableWalks(env.db.walkDao().allNow()).isEmpty())
+        // the same walk can still be picked, e.g. as a section covering the whole farm
+        env.db.walkDao().insert(WalkEntity(id = "w2", startedAtMs = 1, state = WalkEntity.STATE_FINISHED, resultJson = "{}"))
+        assertEquals(listOf("w2", "w1"), PlanningAccess.usableWalks(env.db.walkDao().allNow()).map { it.id })
+        env.db.walkDao().setUsedFor("w1", "section")
+        env.db.walkDao().setUsedFor("w1", "section")
+        assertEquals("farm boundary, section", env.db.walkDao().get("w1")!!.usedFor)
     }
 }

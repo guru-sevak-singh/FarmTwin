@@ -295,7 +295,9 @@ object PlanningAccess {
     /** Shown while an admin token is saved (a rejected one still shows them, with its warning). */
     fun visible(s: Settings): Boolean = s.adminTokenStatus != TokenStatus.NONE
 
-    /** Finished walks not used yet: the ones that can become a boundary or a section. */
+    /** Finished walks: the ones that can become a boundary or a section. Unused ones first;
+     *  a used one can be picked again (the server lets one walk be the farm boundary and a
+     *  section, so a single walk can test everything). */
     fun usableWalks(walks: List<WalkWithCounts>): List<WalkWithCounts> =
-        walks.filter { it.state == WalkEntity.STATE_FINISHED && it.usedFor == null }
+        walks.filter { it.state == WalkEntity.STATE_FINISHED }.sortedBy { it.usedFor != null }
 }

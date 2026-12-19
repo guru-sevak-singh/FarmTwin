@@ -85,7 +85,12 @@ interface WalkDao {
     @Query("UPDATE walk SET state = 'ABANDONED', finished_at_ms = COALESCE(finished_at_ms, :at) WHERE id = :id AND state IN ('ACTIVE', 'WAITING')")
     suspend fun abandon(id: String, at: Long): Int
 
-    @Query("UPDATE walk SET used_for = :usedFor WHERE id = :id")
+    /** Adds a use to the walk's list ("farm boundary, section"), once each. */
+    @Query(
+        "UPDATE walk SET used_for = CASE WHEN used_for IS NULL THEN :usedFor " +
+            "WHEN ', ' || used_for || ', ' LIKE '%, ' || :usedFor || ', %' THEN used_for " +
+            "ELSE used_for || ', ' || :usedFor END WHERE id = :id"
+    )
     suspend fun setUsedFor(id: String, usedFor: String)
 
     @Query("SELECT COUNT(*) FROM point WHERE walk_id = :id")

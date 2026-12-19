@@ -210,7 +210,7 @@
     <string name="farm_boundary_version">Version %1$d</string>
     <string name="farm_no_boundary">No boundary yet. Walk the farm\'s outline, then choose the walk here.</string>
     <string name="use_walk_as_boundary">Use a finished walk as the farm boundary</string>
-    <string name="no_usable_walks">No finished walk that is not used yet. Start one from Boundary walks.</string>
+    <string name="no_usable_walks">No finished walk yet. Start one from Boundary walks.</string>
     <string name="boundary_versions">Boundary versions</string>
     <string name="walk_choice">Walk of %1$s · %2$s</string>
 

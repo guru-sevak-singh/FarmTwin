@@ -250,7 +250,7 @@ fun farmTime(iso: String?, zone: String): String = iso?.let {
     }.getOrNull()
 } ?: "?"
 
-/** Finished walks not used yet, to pick from (spec: walk used as a boundary or a section). */
+/** Finished walks to pick from, unused first (spec: walk used as a boundary or a section). */
 @Composable
 private fun WalkPicker(walks: List<WalkWithCounts>, onPick: (String) -> Unit) {
     val usable = PlanningAccess.usableWalks(walks)
@@ -258,7 +258,8 @@ private fun WalkPicker(walks: List<WalkWithCounts>, onPick: (String) -> Unit) {
     usable.forEach { w ->
         val acres = WalkResult.parse(w.resultJson)?.areas?.get("acres")
         OutlinedButton(onClick = { onPick(w.id) }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-            Text(stringResource(R.string.walk_choice, localDateTime(w.startedAtMs), "${number(acres, 3)} ${stringResource(R.string.unit_acres)}"))
+            val choice = stringResource(R.string.walk_choice, localDateTime(w.startedAtMs), "${number(acres, 3)} ${stringResource(R.string.unit_acres)}")
+            Text(w.usedFor?.let { "$choice\n" + stringResource(R.string.walk_state_used, it) } ?: choice)
         }
     }
 }
