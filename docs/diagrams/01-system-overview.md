@@ -21,7 +21,7 @@ flowchart TB
     end
 
     subgraph Office["At home / office"]
-        Dash["3D dashboard<br/>React + three.js<br/><i>PLANNED: change 5</i>"]
+        Dash["3D dashboard<br/>React + three.js, view only<br/><b>BUILT</b>, being tested (change 5)"]
         Admin["farmtwin-admin<br/>command-line tool<br/>on your PC<br/><b>LIVE</b>"]
     end
 
@@ -33,6 +33,7 @@ flowchart TB
 
 How the phone works inside: see [5. Android app: tracking and sync](05-android-app.md)
 (built) and [6. Android app: walks and planning](06-android-walks-planning.md) (planned).
+The web page: see [7. Web dashboard](07-dashboard.md) (built, being tested).
 
 ## Why it's shaped like this
 
@@ -53,5 +54,5 @@ flowchart LR
     C1["1. backend-tracking-core<br/><b>DONE, live</b>"] --> C2["2. backend-farm-planning<br/><b>DONE, live</b>"]
     C2 --> C3["3. android-tracking-app<br/>tracking and sync<br/><b>built</b>, see diagram 5"]
     C3 --> C4["4. android-walks-planning<br/>walks, map, planning<br/><i>proposed, see diagram 6</i>"]
-    C4 --> C5["5. dashboard-3d<br/><i>planned</i>"]
+    C4 --> C5["5. dashboard-3d<br/>web page, view only<br/><b>built</b>, see diagram 7"]
 ```

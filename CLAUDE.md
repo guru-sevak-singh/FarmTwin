@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A farm tracking system. **Phase 1:** an Android phone acts as the "tractor". It records GPS points and sends them to a backend. A 3D web dashboard shows live movement, track history, and a field boundary that the user records by walking the field with the phone.
 
-Status: the backend tracking core is built and deployed (https://farmtwin.onrender.com); its specs are in `openspec/specs/`. Farm planning (`backend-farm-planning`) is built, deployed and archived; its specs are in `openspec/specs/` too. The Android app and dashboard don't exist yet.
+Status: the backend tracking core is built and deployed (https://farmtwin.onrender.com); its specs are in `openspec/specs/`. Farm planning (`backend-farm-planning`) is built, deployed and archived; its specs are in `openspec/specs/` too. The Android app (`android/`) and the view-only web dashboard (`dashboard/`, change `dashboard-3d`) are built; their changes are still open until their last checks with the phone and the live site are done.
 
 ## Project rules (non-negotiable)
 
@@ -60,7 +60,17 @@ The phone app is being built by `android-tracking-app` (setup, GPS recording, po
 - Lint: `.\gradlew.bat lintDebug`
 - Install on the phone over USB: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk`
 
-Dashboard commands don't exist yet.
+## Dashboard commands (PowerShell, run in `dashboard/`)
+
+The web dashboard is being built by `dashboard-3d`. Details, settings and the Render steps are in `dashboard/README.md`.
+
+- Install the packages: `npm ci`
+- Run locally: `npm run dev`, then open http://localhost:5173. The backend it talks to must list that address in `FARMTWIN_DASHBOARD_ORIGINS`.
+- Tests (a few seconds): `npm test`
+- Lint: `npm run lint`
+- Type check and build: `npm run build`
+
+It is view only: its API client can send only GET. Its address for the backend, `VITE_API_BASE_URL`, is public, so never put a token in a `VITE_` setting.
 
 ## Git workflow (branch → PR → merge)
 
@@ -70,7 +80,7 @@ Dashboard commands don't exist yet.
 2. Create one branch per piece of work: `git switch -c <type>/<short-name>`, where type is `feat`, `fix`, `docs` or `chore` (for example `feat/backend-farm-planning`). One OpenSpec change usually gets one branch.
 3. Commit in small steps, then `git push -u origin <branch>`.
 4. Open a pull request into `main` on GitHub and fill in the template (`.github/pull_request_template.md`).
-5. CI (`.github/workflows/ci.yml`) runs two required checks: **Backend: lint and tests** (ruff, pytest without the slow tests, then the section-geometry property tests, all against a throwaway PostGIS container, in about a minute) and **OpenSpec: validate** (`openspec validate --all --strict`).
+5. CI (`.github/workflows/ci.yml`) runs these checks (the first two are required): **Backend: lint and tests** (ruff, pytest without the slow tests, then the section-geometry property tests, all against a throwaway PostGIS container, in about a minute), **OpenSpec: validate** (`openspec validate --all --strict`), **Android: build and unit tests**, and **Dashboard: checks, tests and build**.
 6. The user is the only reviewer, so no approval is required: when CI is green, **squash and merge**. GitHub deletes the branch afterwards. Merging a `backend/` change into `main` redeploys Render.
 7. Back locally: `git switch main`, `git pull`, and delete the local branch with `git branch -d <branch>`.
 

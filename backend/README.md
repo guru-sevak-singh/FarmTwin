@@ -264,6 +264,7 @@ Environment variables (**Environment** tab):
 | `DATABASE_URL` | Neon `production` branch, direct (unpooled) connection string |
 | `FARMTWIN_ENV` | `production` |
 | `FARMTWIN_ADMIN_TOKEN_SHA256` | Hash printed by `farmtwin-admin admin-token new` |
+| `FARMTWIN_DASHBOARD_ORIGINS` | Address of the web dashboard, e.g. `https://farmtwin-dashboard.onrender.com` (exact, no final slash; several separated by commas). Without it, browsers block the dashboard from reading the API. The admin token is still needed. |
 
 Render provides HTTPS automatically. In production the server refuses to start unless
 `DATABASE_URL` and `FARMTWIN_ADMIN_TOKEN_SHA256` are set.

@@ -1,7 +1,8 @@
 # CI: runs on every pull request to main, and on every push to main.
 # The job names below ("Backend: lint and tests", "OpenSpec: validate", and once the user
-# adds it to the ruleset "Android: build and unit tests") are the required status checks in
-# the main-branch ruleset; renaming a job means updating it.
+# adds them to the ruleset "Android: build and unit tests" and "Dashboard: checks, tests and
+# build") are the required status checks in the main-branch ruleset; renaming a job means
+# updating it.
 name: CI
 
 on:
@@ -108,6 +109,35 @@ jobs:
           name: android-reports
           path: android/app/build/reports/
           retention-days: 7
+
+  dashboard:
+    name: "Dashboard: checks, tests and build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Node.js (version in dashboard/.node-version)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: dashboard/.node-version
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install dependencies (from package-lock.json)
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Type check and build
+        run: npm run build
 
   openspec:
     name: "OpenSpec: validate"

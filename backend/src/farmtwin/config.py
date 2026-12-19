@@ -22,6 +22,8 @@ class ConfigError(RuntimeError):
 
 
 _SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
+# An origin is scheme://host[:port], with no path, exactly as browsers send it.
+_ORIGIN = re.compile(r"^https?://[a-z0-9.-]+(:[0-9]{1,5})?$")
 
 
 class Settings(BaseSettings):
@@ -32,14 +34,28 @@ class Settings(BaseSettings):
     admin_token_sha256: str | None = Field(default=None, alias="FARMTWIN_ADMIN_TOKEN_SHA256")
     test_database_url: str | None = Field(default=None, alias="FARMTWIN_TEST_DATABASE_URL")
 
+    dashboard_origins_raw: str = Field(default="", alias="FARMTWIN_DASHBOARD_ORIGINS")
+
     @field_validator("database_url", "admin_token_sha256", "test_database_url", mode="before")
     @classmethod
     def _blank_is_unset(cls, v: object) -> object:
         # `KEY=` in a .env file means "not set", not an empty value
         return None if isinstance(v, str) and not v.strip() else v
 
+    @property
+    def dashboard_origins(self) -> list[str]:
+        """Web addresses whose pages may read the API from a browser (CORS). Empty: none."""
+        return [o.strip() for o in self.dashboard_origins_raw.split(",") if o.strip()]
+
     @model_validator(mode="after")
     def _check(self) -> Settings:
+        for origin in self.dashboard_origins:
+            if not _ORIGIN.match(origin):
+                raise ConfigError(
+                    f"FARMTWIN_DASHBOARD_ORIGINS: {origin!r} is not an exact web origin. Use "
+                    "addresses like https://example.onrender.com (lower case, no path, no "
+                    "final slash, no *), separated by commas"
+                )
         if self.admin_token_sha256 is not None:
             self.admin_token_sha256 = self.admin_token_sha256.strip().lower()
             if not _SHA256_HEX.match(self.admin_token_sha256):

@@ -4,6 +4,7 @@ import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Engine
 
 from farmtwin import __version__
@@ -63,6 +64,14 @@ def create_app(
         ping_interval_s=live_ping_interval_s,
     )
     errors.install(app)
+    if settings.dashboard_origins:  # the web dashboard; the admin token is still required
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.dashboard_origins,
+            allow_methods=["GET"],
+            allow_headers=["Authorization"],
+            expose_headers=["Date"],  # lets the dashboard correct a wrong computer clock
+        )
     app.include_router(machine_routes.router)
     app.include_router(device_routes.router)
     app.include_router(point_routes.router)
