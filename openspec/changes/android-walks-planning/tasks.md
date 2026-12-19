@@ -11,7 +11,7 @@ Start only after `android-tracking-app` is built and archived (see proposal.md).
 
 ## 2. Map (design D5)
 
-- [ ] 2.1 Add MapLibre and a map composable with the OpenFreeMap style, OSM attribution, and GeoJSON layers for paths, polygons and crossing markers, and verify on the phone that a walk result draws with tiles online and on a plain background in airplane mode
+- [x] 2.1 Add MapLibre and a map composable with the OpenFreeMap style, OSM attribution, and GeoJSON layers for paths, polygons and crossing markers, and verify on the phone that a walk result draws with tiles online and on a plain background in airplane mode
 - [x] 2.2 Build the Walk result screen (polygon, every area unit from the server, total, clean and flagged counts) and refusals (reason, crossing marked), and verify with a stored server response and on the phone
 
 ## 3. Planning queue (spec phone-planning)
